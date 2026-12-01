@@ -1455,7 +1455,7 @@ const SKY={ra:84,dec:2,stars:[[-0.5712,0.1521,3.73],[-0.5543,0.1815,5.14],[-0.56
       og.lineCap = 'butt';                 /* 关键：不用圆头，避免“圆疙瘩” */
       og.lineJoin = 'round';
 
-      [[46, 0.16], [26, 0.26], [12, 0.40]].forEach(([w,a])=>{
+      [[46, 0.09], [26, 0.13], [12, 0.19]].forEach(([w,a])=>{
         for(const run of SKY.mw){
           og.beginPath();
           let st=false;
@@ -1471,11 +1471,11 @@ const SKY={ra:84,dec:2,stars:[[-0.5712,0.1521,3.73],[-0.5543,0.1815,5.14],[-0.56
 
       /* 三遍不同模糊，叠出层次 */
       try { g.filter='blur(22px)'; } catch(e){}
-      g.globalAlpha = 0.55;
+      g.globalAlpha = 0.30;
       g.drawImage(off,0,0);
       g.globalAlpha = 1;
       try { g.filter='blur(9px)'; } catch(e){}
-      g.globalAlpha = 0.35;
+      g.globalAlpha = 0.18;
       g.drawImage(off,0,0);
       g.globalAlpha = 1;
       try { g.filter='none'; } catch(e){}
@@ -1577,6 +1577,7 @@ const SKY={ra:84,dec:2,stars:[[-0.5712,0.1521,3.73],[-0.5543,0.1815,5.14],[-0.56
 
   function draw(){
     host.innerHTML = '';
+    if(cv) cv.style.display = 'none';     /* 先藏备用，等真图出来 */
     try {
       Celestial.display({
         container: 'sky',
@@ -1619,16 +1620,22 @@ const SKY={ra:84,dec:2,stars:[[-0.5712,0.1521,3.73],[-0.5543,0.1815,5.14],[-0.56
     }
 
     /* 等它把 SVG 画出来再显示；3 秒还没东西就退回备用 */
-    setTimeout(()=>{
+    /* 每 400ms 看看有没有画出来，出现就切换；20 秒还没东西才退回 */
+    let waited = 0;
+    const timer = setInterval(()=>{
+      waited += 400;
       const svg = host.querySelector('svg');
-      const hasStars = svg && svg.querySelectorAll('circle, path, use').length > 30;
-      if(ok && hasStars){
+      const n = svg ? svg.querySelectorAll('circle, path, use').length : 0;
+      if(ok && n > 60){
+        clearInterval(timer);
         host.style.display = 'block';
         if(cv) cv.style.display = 'none';
-      } else {
-        fallback('没渲染出内容');
+        console.log('[sky] d3-celestial 已渲染', n, '个图元');
+      } else if(waited >= 20000){
+        clearInterval(timer);
+        fallback('20 秒没渲染出内容');
       }
-    }, 3000);
+    }, 400);
   }
 
   draw();
