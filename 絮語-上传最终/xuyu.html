@@ -1447,41 +1447,9 @@ const SKY={ra:84,dec:2,stars:[[-0.5712,0.1521,3.73],[-0.5543,0.1815,5.14],[-0.56
     g.fillStyle = sky;
     g.fillRect(0,0,W,H);
 
-    /* ---- 2. 银河：先画在离屏画布，再整张模糊叠上来 ---- */
-    (function milky(){
-      const off = document.createElement('canvas');
-      off.width = Math.round(W); off.height = Math.round(H);
-      const og = off.getContext('2d');
-      og.lineCap = 'butt';                 /* 关键：不用圆头，避免“圆疙瘩” */
-      og.lineJoin = 'round';
+    /* 银河已移除（备用图不再画它） */
 
-      [[46, 0.09], [26, 0.13], [12, 0.19]].forEach(([w,a])=>{
-        for(const run of SKY.mw){
-          og.beginPath();
-          let st=false;
-          for(const [x,y] of run){
-            const X=px(x), Y=py(y);
-            if(!st){ og.moveTo(X,Y); st=true; } else og.lineTo(X,Y);
-          }
-          og.strokeStyle='rgba(214,208,240,'+a+')';
-          og.lineWidth=w;
-          og.stroke();
-        }
-      });
-
-      /* 三遍不同模糊，叠出层次 */
-      try { g.filter='blur(22px)'; } catch(e){}
-      g.globalAlpha = 0.30;
-      g.drawImage(off,0,0);
-      g.globalAlpha = 1;
-      try { g.filter='blur(9px)'; } catch(e){}
-      g.globalAlpha = 0.18;
-      g.drawImage(off,0,0);
-      g.globalAlpha = 1;
-      try { g.filter='none'; } catch(e){}
-    })();
-
-    /* ---- 3. 星座连线：极淡 ---- */
+/* ---- 3. 星座连线：极淡 ---- */
     for(const run of SKY.lines){
       g.beginPath();
       let st=false;
