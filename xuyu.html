@@ -1,0 +1,1874 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>絮語</title>
+<style>
+:root{
+  --surface-layout:   #09070E;
+  --surface-container:#100D17;
+  --text-1: rgba(242,237,242,.93);
+  --text-2: rgba(242,237,242,.62);
+  --text-3: rgba(242,237,242,.38);
+  --text-4: rgba(242,237,242,.18);
+  --pink:      #FF9FB4;
+  --pink-soft: rgba(255,159,180,.12);
+  --pink-line: rgba(255,159,180,.18);
+  --pink-line-2: rgba(255,159,180,.34);
+  --line:      rgba(255,159,180,.10);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.45);
+  --shadow-md: 0 4px 14px rgba(0,0,0,.45);
+  --r-sm: 8px; --r: 12px;
+  --mono:ui-monospace,"JetBrains Mono",monospace;
+  --serif:"Noto Serif SC","Songti SC","SimSun",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--surface-layout);touch-action:none;overscroll-behavior:none}
+body{height:100dvh;position:relative;font-family:var(--serif);color:var(--text-1);
+  -webkit-font-smoothing:antialiased}
+
+/* ================= 开屏 ================= */
+#splash{position:fixed;inset:0;z-index:20;overflow:hidden;
+  touch-action:none;overscroll-behavior:none;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  background:linear-gradient(180deg,#0C0913 0%,#0A0810 55%,#0D0A14 100%);
+  transition:opacity .55s ease .12s}
+#splash.gone{opacity:0;pointer-events:none}
+
+#flowBack{position:absolute;inset:0;display:block;width:100%;height:100%;
+  filter:blur(7px) saturate(120%);opacity:.62}
+#flowFront{position:absolute;inset:0;display:block;width:100%;height:100%}
+#geo{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+
+
+#glow{position:absolute;left:50%;top:44%;width:min(135vw,880px);height:min(135vw,880px);
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 50% 50%,
+    rgba(255,180,200,.17) 0%,
+    rgba(255,159,180,.08) 20%,
+    rgba(201,168,255,.055) 40%,
+    rgba(190,150,225,.03) 58%,
+    rgba(255,210,170,.018) 76%,
+    transparent 92%);
+  pointer-events:none;animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{
+  0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.9}
+  50%{transform:translate(-50%,-50%) scale(1.05);opacity:1}}
+
+#vig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 78% 70% at 50% 46%, transparent 26%, rgba(4,3,8,.9) 100%)}
+
+#hero{position:absolute;left:0;right:0;bottom:19vh;z-index:3;padding-left:7vw;pointer-events:none;animation:up 1s ease .1s both}
+#hero .en{font-family:var(--mono);font-size:8.5px;letter-spacing:.58em;color:rgba(242,237,242,.54);
+  margin-bottom:clamp(14px,3vh,26px);opacity:0;animation:up .7s ease .15s both}
+/* 标题用 SVG：渐变可靠，不受 background-clip 支持度影响 */
+#hero .cn{
+  display:block;margin-left:-.02em;overflow:visible;
+}
+@keyframes charIn{
+  from{opacity:0;transform:translateY(26px)}
+  to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+#hero .sub{margin-top:clamp(18px,3.5vh,34px);font-family:var(--mono);
+  font-size:9px;letter-spacing:.28em;line-height:2.5;color:rgba(242,237,242,.34);
+  opacity:0;animation:up .9s ease 1.05s both}
+
+#marks{position:absolute;inset:0;z-index:4;pointer-events:none;
+  font-family:var(--mono);font-size:7.5px;letter-spacing:.26em;color:rgba(242,237,242,.32)}
+#marks .tl{position:absolute;left:7vw;top:calc(env(safe-area-inset-top) + 22px);
+  opacity:0;animation:up .8s ease .9s both}
+#marks .br{position:absolute;right:7vw;bottom:calc(env(safe-area-inset-bottom) + 64px);
+  text-align:right;opacity:0;animation:up .8s ease 1.1s both}
+#marks b{color:rgba(242,237,242,.46);font-weight:400}
+#marks .live{color:rgba(255,159,180,.55)}
+
+#hint{position:absolute;left:7vw;bottom:calc(env(safe-area-inset-bottom) + 22px);
+  z-index:4;font-family:var(--mono);font-size:7.5px;letter-spacing:.42em;
+  color:rgba(242,237,242,.30);animation:bh 3.4s ease-in-out infinite;opacity:0}
+@keyframes bh{0%,100%{opacity:.4}50%{opacity:1}}
+#splash.ready #hint{opacity:1;transition:opacity .8s ease}
+
+/* 设置按钮 */
+#cfg{
+  width:30px;height:30px;margin-left:6px;flex:0 0 auto;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,159,180,.14);border-radius:var(--r-sm);
+  background:transparent;color:rgba(255,159,180,.55);
+  cursor:pointer;transition:all .22s;
+}
+#cfg:active{background:rgba(255,159,180,.14);transform:scale(.94)}
+#cfg svg{width:13px;height:13px;display:block}
+
+/* 设置面板 */
+#panel{
+  position:fixed;inset:0;z-index:40;display:none;
+  background:rgba(5,4,9,.92);backdrop-filter:blur(10px);
+  padding:calc(env(safe-area-inset-top) + 40px) 22px 22px;
+}
+#panel.on{display:block}
+#panel .box{
+  max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px;
+}
+#panel h3{
+  font-size:12px;font-weight:400;letter-spacing:.42em;text-indent:.42em;
+  color:rgba(242,237,242,.62);margin-bottom:4px;
+}
+#panel label{
+  display:block;font-family:var(--mono);font-size:7px;letter-spacing:.24em;
+  color:rgba(242,237,242,.34);margin-bottom:7px;
+}
+#panel input{
+  width:100%;padding:11px 13px;
+  background:var(--surface-container);
+  border:1px solid rgba(255,159,180,.14);border-radius:var(--r-sm);
+  color:rgba(242,237,242,.9);
+  font-family:var(--mono);font-size:12px;letter-spacing:.02em;
+  outline:none;transition:border-color .25s;
+}
+#panel input:focus{border-color:rgba(255,159,180,.42)}
+#panel .note{
+  font-size:10px;line-height:1.8;color:rgba(242,237,242,.30);
+}
+#panel .btns{display:flex;gap:10px;margin-top:6px}
+#panel .btns button{
+  flex:1;padding:11px;border-radius:var(--r-sm);
+  font-family:var(--mono);font-size:9px;letter-spacing:.22em;
+  cursor:pointer;transition:all .22s;
+}
+#panel .save{
+  border:1px solid rgba(255,159,180,.34);
+  background:rgba(255,159,180,.14);color:var(--pink);
+}
+#panel .cancel{
+  border:1px solid rgba(242,237,242,.12);
+  background:transparent;color:rgba(242,237,242,.45);
+}
+
+/* 错误提示 */
+#err{
+  display:none;
+  margin:0 18px;padding:11px 13px;
+  border:1px solid rgba(255,120,140,.28);
+  border-radius:var(--r-sm);
+  background:rgba(255,90,110,.07);
+  font-family:var(--mono);font-size:9.5px;line-height:1.8;
+  color:rgba(255,170,185,.85);
+  white-space:pre-wrap;
+}
+#err.on{display:block}
+/* ================= 对话 ================= */
+#app{
+  position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;
+  background:var(--surface-layout);
+  opacity:0;pointer-events:none;transition:opacity .5s ease;
+}
+#app.on{opacity:1;pointer-events:auto}
+
+/* 背景：顶部一团粉光 + 底部一道巨大圆弧 + 极淡的星 */
+#appbg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#appbg::before{
+  content:'';position:absolute;left:50%;top:-26vh;
+  width:150vw;height:62vh;transform:translateX(-50%);
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,
+    rgba(255,159,180,.085) 0%,
+    rgba(201,168,255,.038) 46%,
+    transparent 74%);
+}
+
+#stars{
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.85;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='460'><g fill='%23FFE6EF'><circle cx='22' cy='48' r='1' opacity='.50'/><circle cx='118' cy='92' r='.7' opacity='.32'/><circle cx='204' cy='36' r='.8' opacity='.40'/><circle cx='64' cy='184' r='.7' opacity='.26'/><circle cx='168' cy='146' r='1' opacity='.44'/><circle cx='238' cy='212' r='.6' opacity='.22'/><circle cx='36' cy='286' r='.9' opacity='.36'/><circle cx='132' cy='332' r='.6' opacity='.20'/><circle cx='212' cy='286' r='.8' opacity='.34'/><circle cx='88' cy='402' r='.7' opacity='.24'/><circle cx='196' cy='420' r='1' opacity='.40'/><circle cx='14' cy='368' r='.6' opacity='.18'/><circle cx='246' cy='120' r='.7' opacity='.28'/><circle cx='150' cy='250' r='.5' opacity='.16'/></g></svg>");
+  background-size:260px 460px;
+  mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 100%);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 100%);
+}
+
+/* 顶部 */
+#bar{
+  position:relative;z-index:2;flex:0 0 auto;
+  display:flex;align-items:center;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 16px) 22px 13px;
+  border-bottom:1px solid rgba(255,159,180,.07);
+}
+#bar .n{font-size:13px;letter-spacing:.40em;text-indent:.40em;color:rgba(242,237,242,.76)}
+#bar .sub{
+  font-family:var(--mono);font-size:6.5px;letter-spacing:.28em;
+  color:rgba(242,237,242,.22);margin-top:4px;
+}
+#bar .s{flex:1}
+#bar .t{
+  font-family:var(--mono);font-size:7px;letter-spacing:.24em;
+  color:rgba(255,159,180,.60);
+  display:flex;align-items:center;gap:5px;
+}
+#bar .t i{
+  width:4px;height:4px;border-radius:50%;background:var(--pink);
+  box-shadow:0 0 9px rgba(255,159,180,.95);
+  animation:pulseDot 2.8s ease-in-out infinite;
+}
+@keyframes pulseDot{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* 设置按钮 */
+#cfg{
+  width:28px;height:28px;margin-left:8px;flex:0 0 auto;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,159,180,.12);border-radius:9px;
+  background:transparent;color:rgba(255,159,180,.5);
+  cursor:pointer;transition:all .22s;
+}
+#cfg:active{background:rgba(255,159,180,.13);transform:scale(.93)}
+#cfg svg{width:12px;height:12px;display:block}
+
+/* 消息区 */
+#log{position:relative;z-index:2;flex:1;overflow-y:auto;padding:22px 20px 4px;
+  mask-image:linear-gradient(180deg,transparent 0,#000 26px,#000 calc(100% - 18px),transparent 100%);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26px,#000 calc(100% - 18px),transparent 100%);}
+#log::-webkit-scrollbar{width:0}
+#log::before{
+  content:'';position:absolute;left:20px;top:18px;bottom:14px;width:1px;
+  background:linear-gradient(180deg,rgba(255,159,180,0),rgba(255,159,180,.10) 12%,rgba(255,159,180,.10) 88%,rgba(255,159,180,0));
+  pointer-events:none;
+}
+#box{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+
+/* 时间分隔 */
+.daysep{display:flex;align-items:center;gap:12px;margin:0 0 -8px}
+.daysep::before,.daysep::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,159,180,.13),transparent);
+}
+.daysep span{
+  font-family:var(--mono);font-size:6.5px;letter-spacing:.26em;
+  color:rgba(242,237,242,.26);white-space:nowrap;
+  position:relative;padding-left:2px;
+}
+.daysep span::before{
+  content:'';position:absolute;left:-7px;top:50%;width:3px;height:3px;
+  margin-top:-1.5px;border-radius:50%;background:rgba(255,159,180,.55);
+}
+
+.row{display:flex;animation:rise .46s cubic-bezier(.2,.9,.2,1) both}
+@keyframes rise{
+  from{opacity:0;transform:translateY(10px) scale(.985)}
+  to{opacity:1;transform:none}}
+.row.me{justify-content:flex-end;align-items:flex-start}
+
+.msg{max-width:74%}
+.meta{
+  font-family:var(--mono);font-size:6px;letter-spacing:.2em;
+  color:rgba(242,237,242,.14);
+  margin:0 0 6px 3px;
+}
+.row.me .meta{text-align:right;margin:0 3px 6px 0}
+
+.bub{
+  position:relative;
+  padding:12px 16px;border-radius:15px;
+  font-size:15.5px;line-height:1.86;letter-spacing:.01em;
+  white-space:pre-wrap;word-break:break-word;
+}
+/* 它：无框，左侧一条竖线（跟开屏的刻度同一种语言） */
+.row.ai .bub{
+  background:none;border:none;border-radius:0;
+  padding:2px 0 2px 15px;
+  border-left:1px solid rgba(255,159,180,.34);
+  box-shadow:none;
+  color:rgba(242,237,242,.90);
+  font-size:16px;line-height:1.9;
+}
+/* 我：无框，右侧一条更亮的线 */
+.row.me .bub{
+  background:none;border:none;border-radius:0;
+  padding:2px 15px 2px 0;
+  border-right:1px solid rgba(255,175,200,.58);
+  box-shadow:none;
+  color:#FFD9E2;
+  font-size:16px;line-height:1.9;
+  text-align:right;
+}
+
+/* 正在输入 */
+#typing{
+  display:none;align-items:center;gap:5px;
+  padding:4px 0 4px 15px;
+  border-left:1px solid rgba(255,159,180,.34);
+  width:fit-content;
+}
+#typing.on{display:flex}
+#typing i{
+  width:4px;height:4px;border-radius:50%;background:rgba(255,159,180,.8);
+  animation:dot 1.4s ease-in-out infinite;
+}
+#typing i:nth-child(2){animation-delay:.18s}
+#typing i:nth-child(3){animation-delay:.36s}
+@keyframes dot{0%,60%,100%{opacity:.22;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+/* 输入 */
+#comp{
+  position:relative;z-index:2;flex:0 0 auto;
+  padding:8px 20px calc(env(safe-area-inset-bottom) + 14px);
+}
+#compi{
+  max-width:600px;margin:0 auto;display:flex;align-items:flex-end;gap:9px;
+  padding:6px 6px 6px 15px;
+  background:linear-gradient(180deg, rgba(18,14,26,.97), rgba(14,11,20,.97));
+  border:1px solid rgba(255,159,180,.10);
+  border-radius:22px;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .3s, box-shadow .3s, transform .3s;
+}
+#compi:focus-within{
+  border-color:rgba(255,159,180,.34);
+  box-shadow:var(--shadow-md), 0 0 0 3px rgba(255,159,180,.05);
+  transform:translateY(-1px);
+}
+#in{
+  flex:1;background:none;border:none;outline:none;resize:none;
+  color:rgba(242,237,242,.93);
+  font-family:var(--serif);font-size:15.5px;line-height:1.6;
+  max-height:26vh;padding:6px 0;
+}
+#in::placeholder{color:rgba(242,237,242,.20)}
+#send{
+  flex:0 0 auto;width:29px;height:29px;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,159,180,.22);border-radius:50%;
+  background:linear-gradient(160deg, rgba(255,159,180,.22), rgba(255,159,180,.10));
+  color:var(--pink);cursor:pointer;transition:all .22s;
+}
+#send:active{background:rgba(255,159,180,.34);transform:scale(.93)}
+#send svg{width:14px;height:14px;display:block}
+
+/* 错误 */
+#err{
+  display:none;margin:0 20px 8px;padding:11px 13px;
+  border:1px solid rgba(255,120,140,.26);
+  border-radius:12px;
+  background:rgba(255,90,110,.07);
+  font-family:var(--mono);font-size:9px;line-height:1.85;
+  color:rgba(255,175,190,.85);white-space:pre-wrap;
+}
+#err.on{display:block}
+
+/* 设置面板 */
+#panel{
+  position:fixed;inset:0;z-index:40;display:none;
+  background:rgba(5,4,9,.93);backdrop-filter:blur(12px);
+  padding:calc(env(safe-area-inset-top) + 40px) 22px 22px;
+}
+#panel.on{display:block}
+#panel .box{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:15px}
+#panel h3{
+  font-size:12px;font-weight:400;letter-spacing:.42em;text-indent:.42em;
+  color:rgba(242,237,242,.62);margin-bottom:2px;
+}
+#panel label{
+  display:block;font-family:var(--mono);font-size:6.5px;letter-spacing:.24em;
+  color:rgba(242,237,242,.32);margin-bottom:7px;
+}
+#panel input{
+  width:100%;padding:11px 13px;
+  background:rgba(18,14,26,.95);
+  border:1px solid rgba(255,159,180,.13);border-radius:10px;
+  color:rgba(242,237,242,.9);
+  font-family:var(--mono);font-size:12px;
+  outline:none;transition:border-color .25s;
+}
+#panel input:focus{border-color:rgba(255,159,180,.42)}
+#panel .note{font-size:10px;line-height:1.8;color:rgba(242,237,242,.28)}
+#panel .btns{display:flex;gap:10px;margin-top:6px}
+#panel .btns button{
+  flex:1;padding:11px;border-radius:10px;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.22em;
+  cursor:pointer;transition:all .22s;
+}
+#panel .save{
+  border:1px solid rgba(255,159,180,.34);
+  background:rgba(255,159,180,.15);color:var(--pink);
+}
+#panel .cancel{
+  border:1px solid rgba(242,237,242,.11);
+  background:transparent;color:rgba(242,237,242,.42);
+}
+
+/* 背景大星盘 */
+
+
+
+
+/* 左侧竖标尺 */
+#ruler{
+  position:fixed;left:10px;top:22vh;bottom:22vh;width:12px;
+  z-index:1;pointer-events:none;opacity:.4;
+  background-image:repeating-linear-gradient(
+    to bottom,
+    rgba(255,178,205,.32) 0 1px,
+    transparent 1px 26px
+  );
+  mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);
+}
+/* ================= 对话页动效 ================= */
+@keyframes dialSway{
+  0%,100%{transform:rotate(-1.6deg)}
+  50%{transform:rotate(1.6deg)}
+}
+/* 星点极慢漂移 */
+#stars{animation:starDrift 220s linear infinite}
+@keyframes starDrift{
+  0%{background-position:0 0}
+  100%{background-position:260px 460px}
+}
+
+/* 顶部光缓慢呼吸 */
+#appbg::before{animation:glowBreath 9s ease-in-out infinite}
+@keyframes glowBreath{0%,100%{opacity:.82}50%{opacity:1}}
+
+@keyframes slowSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* 顶部一颗缓慢自转的小刻度环 */
+#dial{
+  position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);
+  width:74px;height:74px;margin-left:-37px;
+  z-index:1;pointer-events:none;opacity:.5;
+  animation:slowSpin 90s linear infinite;
+}
+#dial circle{fill:none;stroke:rgba(255,178,205,.10);stroke-width:1}
+#dial line{stroke:rgba(255,178,205,.22);stroke-width:1}
+
+/* 消息从两侧来 */
+.row.ai{animation:slideL .5s cubic-bezier(.2,.9,.2,1) both}
+.row.me{animation:slideR .5s cubic-bezier(.2,.9,.2,1) both}
+@keyframes slideL{
+  from{opacity:0;transform:translate(-12px,8px) scale(.985)}
+  to{opacity:1;transform:none}}
+@keyframes slideR{
+  from{opacity:0;transform:translate(12px,8px) scale(.985)}
+  to{opacity:1;transform:none}}
+
+/* 发送按钮：按下时扩一圈波纹 */
+#send{position:relative}
+#send::after{
+  content:'';position:absolute;inset:-1px;border-radius:50%;
+  border:1px solid rgba(255,159,180,.55);
+  opacity:0;pointer-events:none;
+}
+#send.rip::after{animation:rip .55s ease-out}
+@keyframes rip{
+  0%{opacity:.8;transform:scale(1)}
+  100%{opacity:0;transform:scale(2.2)}}
+
+/* 输入框获得焦点时，左侧浮出一条极细的粉线 */
+#compi::before{
+  content:'';position:absolute;left:14px;top:14px;bottom:14px;width:1px;
+  background:linear-gradient(180deg,rgba(255,159,180,.5),rgba(201,168,255,.1));
+  opacity:0;transition:opacity .3s;border-radius:1px;
+}
+#compi:focus-within::before{opacity:1}
+#compi{position:relative}
+
+/* ============ 开屏文字层 ============ */
+#overlayCv{
+  position:absolute;inset:0;z-index:6;
+  display:block;width:100%;height:100%;pointer-events:none;
+}
+
+/* ============ 保存图片按钮 ============ */
+#shot{
+  position:absolute;right:6vw;top:calc(env(safe-area-inset-top) + 34px);
+  z-index:9;width:34px;height:34px;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,159,180,.30);border-radius:9px;
+  background:rgba(16,13,23,.45);
+  color:rgba(255,190,210,.85);cursor:pointer;
+  transition:all .22s;
+}
+#shot:active{transform:scale(.92);background:rgba(255,159,180,.22)}
+#shot svg{width:15px;height:15px;display:block}
+
+/* ============ 图片预览层 ============ */
+#shotLayer{
+  position:fixed;inset:0;z-index:60;display:none;background:#050409;
+}
+#shotLayer.on{display:block}
+#shotLayer img{
+  position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:block;
+}
+#shotLayer .tip{
+  position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 78px);
+  text-align:center;
+  font-family:var(--mono);font-size:9px;letter-spacing:.4em;
+  color:rgba(242,237,242,.62);
+  text-shadow:0 1px 8px rgba(0,0,0,.9);
+}
+#shotLayer .close{
+  position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);
+  transform:translateX(-50%);
+  border:1px solid rgba(255,159,180,.30);
+  background:rgba(10,8,16,.72);color:rgba(255,159,180,.85);
+  font-family:var(--mono);font-size:9px;letter-spacing:.3em;
+  padding:9px 20px;border-radius:var(--r-sm);cursor:pointer;
+}
+
+
+/* ============ 星图背景 ============ */
+#mapCv{
+  position:fixed;inset:0;z-index:1;pointer-events:none;display:block;
+  width:100%;height:100%;opacity:.9;
+}
+
+/* ============ 头像 ============ */
+.av{
+  flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+  overflow:hidden;background:#100D17;
+  margin-top:2px;
+}
+.av svg,.av img{width:100%;height:100%;display:block;object-fit:cover}
+.av.me{cursor:pointer}
+.av.me img{border-radius:50%}
+
+
+/* ============ 真实星图（d3-celestial） ============ */
+#sky{
+  position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;
+  display:none;
+}
+#sky svg{display:block;width:100%;height:100%}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@5.16.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-celestial@0.7.35/celestial.min.js"></script>
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%E7%B5%AE%E8%AA%9E%22%2C%22short_name%22%3A%22%E7%B5%AE%E8%AA%9E%22%2C%22description%22%3A%22%E8%AA%AA%E9%BB%9E%E4%BB%80%E9%BA%BC%EF%BC%8C%E6%88%91%E8%81%BD%E7%9D%80%E3%80%82%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%2309070E%22%2C%22theme_color%22%3A%22%2309070E%22%2C%22lang%22%3A%22zh-Hant%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAJaElEQVR4nO3d53NVxRsH8N0QepciYAPpAtKrisz4wlHHgh3%2FQLFjmdHxlYjSe1EgdFBwYGiBJIT2OOdCQhLuTc6ecvcp388bfuOc3Lvl%2B5w9u%2FcmP%2B%2BYISKK3QYoj%2FfeO0aiNobu30fYwfmGhmg5rPsbI%2FTAqRjq9mYIPnAshNLfBMEHzoVQ2osj%2BCChEAp%2FUQQfJBVCQ5EvhvBD2YrOWCHVRPdwnAn15%2FvlXw1yrwAIP8RSRPZyFQDCD7HlzWDmAkD4gYs8Wcz0DEX37uErDMCO79fPl74CIPzAVZZsBhUAwg%2FchWY09ZJBd%2FHYA3L4xnSPQ6lWAIQfpEmb2T4LAOEHqdJkt9CvQgBI02sB4O4P0vWV4ZoFgPCDFr1lGY9AYFrVoyK6gyNP0Mf3f%2FxotLH6pfimA9jw2CMQ3bmL9INK1bKNPQCY1q0AcPcH7XpmHCsAmNZZALj7gxVds%2F7oFAhbXzAIj0BgWqUA6DaOPsGWjsxjBQDTUABgGgoATHt4CoQjILDJU%2FsdpB%2FMqvFtUCjMgBxDfPsuJqJkKAAOQQ99TRRGYVAA3EIf%2Br4ohlxQAFJCXwuKIRdms8kUt9DXgmIIJmRmI5ES%2FN7ajkekXjXiI4AqBgoOfq1CaMeJUjWKZroAmoJfq28ohG4Uz3gAzcHvCYXQTaP5r0EM7O9MSgqh%2FY6zztCtL2LwswStHu0b%2BPA9DBeCp1u37X0XqKxw1SNIktvOkL0CKDpAMYOjqS%2BR2CmAIsPCMSja%2B1cST20GCmBQQeG4JSAYlvpaAP0FUEQgJIbBar8D6S6AvCHQEACMgdECyDPxGoLfE8bD0C%2FFY7KLLepBej8s1FcACH9tKALlj0BZw6%2FxkacvGKsKT63tOgpg8IBsP9d225k1GGOm7xEohOXwJ9qM97%2ByArQoWAGGZLiTtWLyOxkeP08tt2QXwJCB4T%2FT2l5GS2QbYnMcPd0UXABDM0xai%2FxJK81Qe%2BPZ6Ehu%2FoPdvBW7BfzHZ9igsJ8Rnh%2B5m%2BDQiUL4yxmnYYHzwIyn5jZ5JTw8cNBv4M6PMTb9O8EW%2BhgbOYk8XW%2BV1fIRg8Oub24rqyX6jdA%2F1nL3AEonhJVm%2FePn6VqLnBVg5JD0115vLbMltozUO%2B66VwCAPni6KmQFGBVwF7om6y4kwiid46%2F0FEhjnyQhJ4WnKzf5t3b00PTXXm0psyW2jdY3D%2Fq%2BCqGtP1KRjHnQtQm%2BcjN2C3S7om98%2Bf8fZIwZlv5a7n2x5Ilhzl3mXzB6NsGXb8RugQ2Xbzg3ZnjKi%2Flni%2F8KkJaWfmhCjj3ee4Cxae80wNJY%2FvOn4xToUnPsFthyqdm5cSPSXcs8X7xXAACze4DxKe8wCa59AFdZKS7yXaHlnwJdvB67BTZdvO7c%2BJEpL%2BabMb4rQFrS228BxW5AbdgDgGnyT4Gkt98C4jtHeASC8vHNP9NN8MTRARczbD90N3GUcxeuOo5krwDneQ6qGeevOjcp5c2Kac6wCQbTZG%2BCJbfdGuI5V1gBwDTZewDJbbeGHEs8T4FSk9x2a8hxhBUALOcfewCwDadAUB84BQLgBysAmF4BsAmG%2BuCZf2yCwTbZj0CTxzl36mLsVtg1ZXz6a5nmjOdXIRBqXU7xvUnJ3gMkpLffAnJsCf8qREJ6%2By0gxxVWALCcf6Z7AIA6kX0KlJj6pHPH%2F4vdCnumTUh%2FLeOM8V0BEGodjvO%2BOcnfAyQ09EErcqwpOAVyzk2f4NyxC7FbYcf0iQEX884X7xWg6YJzM1IONud%2BWNXE%2F6YkfxPcQUs%2FNCH%2Bc8J3Exxq5qTYLbBhpq5x5v0IlDhy3rlZKQede18sOXLeSaBjE9whKZQj%2F8ZuhV6zngq4WEau%2BK8AobT1RypyIsjYAxwOuKvPDrlLQSnjGjJfkek5BepKY58kITnj7%2BnQOTmtnfN0%2Bmv%2F%2BqfMltgyR%2B%2B469oEd6O1X9yRk8TTwbOyWjz3mfTXHjpXZktsmKt7vPWdAvWcvIPyJoWNeQHhTwjMkqcDZ%2BQ1e96zYdcfPFtWS%2FSaZ2OMda8AHSz0MTZyInnad1pm0%2Bc%2FF3b9%2FjNltUSf%2BXbGVsYHYUUMeuikWmUo%2FHYegbpO7j7ZE1aqBRluEsLz42nvKdldWDA5%2FGf2nS6jJbItsDmOnvYIL4DEwgyTt1f%2B5BVmod3x87T7pPwCSCyaEv4ze06V0RJZFtkeN7mb4FiTr8ki4%2F2vrAC7TuhYARKLn8%2F2c7tPOnMwVhWedioqgMSSjEWQ2GWgEDA%2Byh%2BB8oQ4TzgkQPgf42nHcV0rQIelU7P%2F7M4TTh2MR1WetistgMSyHEWQ2KGgEDAGvfK0%2FZjeAkgsm5b%2FNXYcd%2BJY7XcgT9uUF0BieQFhSGwXEAhLfS2Ap60GCiCxoqBgJLYxDIf2%2FpXE09YmGwXQYcX0Yl9v2zEXjaa%2BROJpi7ECSKwsODgdttYhQJLbzpCnzUftFUBi1Yz6vdeWJn3tU8JuAcQIGjdb7Abf5i%2FEVLO5ybmXZtjsNyj904ih%2Fjz64N%2BXZzozfYWKxgf%2FgPpCQPCrwgpQzR9HHvz7yiynpi9QFfYAvdn0MDyrZ8ltO1j947gF2nT40f9ePduJaCekghUg1O9dQvbqbF7tgWAogDw2dgnfmtlx3hdywSNQUTb%2BXf2%2Fr3mh%2BNeEwmAFKNtvCDFnOAYF0xr8a3N97EYAxJBk%2F8EnwTgJBaMeFgAqAGzS93eBAAJgBQDTOjfA9OsBPAeBGf71F32Pr0Mj%2F2DPowJA%2FsGgbp8B0C%2F7UQagnn9jvq%2FxG2HIP9jy2KfA9PM%2BVAGo5d9c4Hv%2FnWB8KAaWPwjzby3Ed4NApWrZrv5XIfAQBEbUvNvTT3tQBqCGf3tR1azju0BgWq%2FP%2B%2FTjbqwCIJ5%2FZ3HNnPe54aUfUAQgl3%2B3dvgTeAQC01IdedL3u%2FAoBOL495b0me%2FUZ%2F60AUUAcvi1fYe%2Fcl3Ii9KGnVgJgD2%2FdmnqXAd%2F6kvfoQiAL%2F9%2B%2BvBXrs%2FyJvTtDqwEwI7%2FYFlwnhvq9UYAZcqayVxBpm%2BwEkB8%2FsPsN%2BTcd3L6ejsehyAa%2F9HyXBluiN0AgJjZKzS89NU2rAZQOv%2FxisJyW%2Fjdm75EEUB5%2FCfFhb%2Fyeq4kKATgHPzO13Uloy%2B24rEIMvOfriw1o3XbwNJ6FAKk59eVG%2FzO93F1Ruu3YEWAmvy6VXXNZNQjTPocxQDO%2Bc%2FqG%2Fqu2J3hoyh08xHDXs3%2Fsns639PMFakAAAAASUVORK5CYII%3D%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAXg0lEQVR4nO3d%2BbMtV1UH8LNvrgQCIQlIIKAyQ5hCICQEkKEsFQccUETxDxRFFAcsC7UsBDMnkIEpE0kQBIKQeR7aunnvvnffe3c4Q3fvtff6fH4ggSrq9umz91rfXt3nnLIgpGEYhtrHADCGUkpxJuPxplQyPP%2B8Bg%2Bw04i2tvSiCpz0GWj2AKsRCqYnAExAwwcYl0AwPgFgBBo%2BwLwEgs0JAGvS9AFiEAbWIwCsQNMHiE0YWJ4AcARNH6BNwsDhBIADaPwAfRAE9icA7KHpA%2FRNGDhJAND4AdIpvnwodwBwxQ%2BQW0kcBFK%2BcI0fgOxBINUL1vgBOExJFARSvFCNH4BVlARBYGvROc0fAL3jTN0mHI0fgDGUTqcB3b0ojR%2BAKZTOgkBXtwA0fwD0mOV0kWY0fgDmVDqYBjT%2FAobnnh9qHwMA%2BZSz2g4BTd8C0PwB0IPW02R60fgBiKQ0OA1obgKg%2BQMQzdDg7eimAkCLJxiAHIbGelQTI4vWTioAuZUGbgmEnwBo%2FgC0ZmjgwjV0AGjhBAJAiz0sbACIfuIAoOVeFjIARD5hANBDTwsXAKKeKADoqbeFekpxeO65cCcIAMZSzjorTN8NMwHQ%2FAHo3RDoQjdEAIh0QgAgQ8%2BrHgCinAgAyNT7trKfAADI2AO3sr5wAKitZi%2BsEgA0fwCo2xNnDwCaPwDU742zfh5xeNbYHwAOUrbn%2B56A2SYAmj8AxOmVswQAzR8AYvXM6t8DAADMb%2FIA4OofAOL1zkkDgOYPADF76GQBQPMHgLi91DMAAJDQJAHA1T8AxO6powcAzR8A4vfWUQOA5g8A0xi7x3oGAAASGi0AuPoHgGmN2WtHCQCaPwDMY6ye6xYAACS0cQBw9Q8A8xqj95oAAEBCGwUAV%2F8AUMemPXjtAKD5A0Bdm%2FTi7fX%2F6tr%2FTwCgsrUmAMMz0%2F9OMQAwXU%2F2ECAAJLRyAHD1DwCxrNOb13gGwPQfAFJNAIZnntX9ASCgVXu0ZwAAIKGlA4CrfwCIbZVebQIAAAktFQBc%2FQNAG5bt2SYAAJCQAAAACR0ZAIz%2FAaAty%2FRuEwAASOjQAODqHwDadFQPNwEAgIQEAABI6MAAYPwPAG07rJebAABAQgf%2FHLDf%2FQOAbu07ARie9rO%2FANCDg3q6WwAAkJAAAAAJnREAjP8BoC%2F79XYTAABISAAAgIQEAADIHgDc%2FweAPp3e400AACAhAQAAEhIAACBzAHD%2FHwD6trfXmwAAQEICAADk%2Fjlgv%2F8LAFmYAABA1gAwPP2My38ASGC355sAAEDaZwBc%2FwNAKiYAAJCQAAAACQkAAJCQAAAAub8ICGjai2bYzk8%2FO%2F3fAGZRhqd8BwCEN0dzH4uQAE1oqKpAAi01%2BlVfg2AAoXRQbaBRPTT7TV%2BvUADVJKtAUFG2hr%2FOOREIYDYqEkxFw9%2F8nAkEMBkBAMai4Y9PIIDJCACwCU2%2F3vk2HYCNCACwKk0%2FBmEANiIAwDI0%2FdiEAViZAACH0fjbfc%2FcIoBDCQBwOk2%2FD6YCcCgBAHZp%2FP0yFYAzCADkpunnYioAJ2wvhpP%2FBdI4W%2FZNbzcMPOUXDslJFSQXjZ%2BD1oQgQDICADlo%2FCy7RgQBkhAA6JvGz7prRhCgcwIAfdL4GWsNCQJ0SgCgLxo%2FU60pQYDObNU%2BABiN5s%2BUrC86YwJA%2BxRm5l5rpgF0YHvhiwBo1dm%2FVPsIWGQPAs%2FUPhJYm1sAtEnzJwLrkIa5BUBbFFyirknTABpjAkA7NH8isz5pjAkA8SmstMI0gIaYABCb5k%2BLrFsaYAJATAroeqa8D%2B09We98eTaAoMrw5NN%2BEJhYNJqDRW4m3rc23zfSEgCIRRPpr2F4T%2Ft7T%2BmCAEAM2ZtEpubgva79DsALBADqy9gQMjX8o3j%2FoQoBgLoyFX9N%2F2jWA8ymDE94CJAKXpyg8T%2FpKn9j1glMRgBgfr0XdY1%2FfNYMjE4AYF69FnJNfz7WEIxCAGA%2BvRVuTb8%2BawrWJgAwj54KtcYfj%2FUFKxMAmF4vxVnjj89ag6UJAExHMaYWaw%2BOJAAwjR4KsCv%2B9lmHcCABgPG1XnQ1%2Fv5Yk3AGAYBxtVxoNf7%2BWZ9wggDAeFotrhp%2FPtYqCAAkLqgaP9YtiZkAkK%2BIavyczhomoa3aB0DjFE560FoobG3fEZIJADmKUGsFnnqsa5IwAWA9iiS9aikstrQPCccEgH6LTkuFnJisdTpmAkCfNH%2BsIziUAEB%2FV0SaP9nWUwv7knDK8PhTQ%2B2DoBEvedEitCeern0E9M4eoCMmACxH4YP4ITP6PiUUAYD2i0r0okxfoq%2B36PuVMNwCoN1iEr0Q0z%2F7g4aZAHAwxQ3aDaGR9y8hbC88AkhrHg9cdMm5Hs8J2mzVdw5hAsD%2BohY0zZ%2BIoq7LqPuYEMrw2JMyIqc65%2ByYZ%2BTxp2ofARzO3qEhJgCcSgGD%2FkJq1H1NVdt1%2Fzw0WlDhqDWr6RJcGR51C4DjXhrsKuExzZ%2FG2VME5hYAxyhU0H%2BIjbbPqUoAIF5RiFY0oaf1HG2%2FU40AQCzRiiWMwbomIAEgu0hXA4okPYu0viPte6rZXgy%2BBiCtl714EYq1CPOGgEefdMYTMwEgBoWIDKxzAhEAsop09a8okkmk9R6pDjA7ASCjSJs%2BUjGEjOs%2BUj1gVgIA9UQqgjA365%2FKyvDwE54CzOTcIGn%2FEc0fXmBPUokJQCYKDcQTJQxHqQ%2FMZnuxMABgbtYcxGRvZmICkMW5L1mE8MgTtY8A4omyL6LUCWYhAJCvyEFE9gczK8NDj5v59O7lAVL9w5o%2FLMV%2BZSYmAL2LUEyAtqgbKQgATM%2FVP9gvhCMA9CxCitf8oc19E6F%2BMCkBgL6LGLTK%2FmFifg64V%2BedU%2FsI%2FLwvtG5nCvDQ47WPgomYADANRQPsI0ITAHpU%2B%2Bpf84d%2B9lPtesJkBAAASKgMDzzmi4B6cn7ltP6g%2B4UwCXubkZkAMB7NH6ZjfzEyAaAnta8QgH6pL93xc8CM48HHnEmYY5%2Bd%2F9KK59kd456YAPSialEAUlBnurIt0LGxB1z9w6z77YKKgd8QoBsmAACQkADQg5pXA67%2BIde%2Bq1lvGJUAAAAJCQCtc%2FUPOZkCsCG%2FBsj6Bk8DQVr2f%2FNMAFjPLx515qA2%2B5ANCAAte8XLah8BkJX60zwBgNW56oA47EfWJAC0SvoGalOHmuabAFnNz937h5D78pWVbgl6FrhZJgAAkJAA0KJaSd%2FVP8RVa3%2FWqkdszM8BswKzPkBt6IUJAMv5%2BSPOFERnn7ICDwG25pfPrfN3XfwDB3nluYvF%2F7lIaI0JAAAkJABwNMke2mG%2FsiQBoCW1xv8AR1GfmiMAAEBCfg6Yw%2F3sYWcIWty3r3r5%2FH%2FXTwQ3xQQAABISAFpRI827%2Bod21di%2FNeoUaxMAACAhAQAAEvJNgBzMt%2F8Bq1I3mmEC0IILK9xXu9%2FT%2F9C8Gvu4Rr1iLQIAACTk54A5gDkesC71owUmAJzp%2FoecFeiF%2FcwBPAQY3avPm%2F9vCu%2FAJi48b7H4qQuJ6EwAACAhAQAAEhIAOJWxHfTHvmYfAgAAJOTngCN7zfnz%2F00%2F5wmM9QDzTx50LgMzAQCAhAQATpLWoV%2F2N6cRAAAgIQEAABLyTYCc5BsAgTGpKaGZAER1UYVPAACMSR0LTQAAgIT8HDDH%2FPgBZwIy7POLLpj5j7oPEJUJAAAk5CFAjhHSgSmoLWGZAABAQgIAACQkAABAQgIAACTk54Ajet0r5v%2BbfgYYmMJrL1gsfvQL5zYgEwBsTshEM%2BY4AQAAEhIAACAhAQAAEvJNgPimLmBavg0wJBMAAEjIrwEingMTMwKIyAQAABISAAAgIQ8BYjoHTMsdgJBMAAAgIQEAABISAAAgIQEAABLyc8D4KWBgWn5uPCQTAABISAAAgIQEAABISAAAgIR8EyC%2BpQuYlm8CDMkEAAAS8nPAiOfAxIwAIjIBAICEBAAWi9e%2FylmALOx3jvMQYET3%2FmyxeMPMTdmEDpiqnhGSCQAAJCQAAEBCAgAAJCQAAEBCfg6YY%2FxcJzAFtSUsEwAASEgA4Jg3XuhMQO%2Fsc%2FYQAAAgIQEgqnvur30EAJtRx0LzTYCc5NsAgTGpKaGZAABAQn4OmD3EdWBMakpkJgCc9KZXOxvQK%2Fub0wgAAJCQhwAju%2Funi8WbZ74qN7EDxqpfhGYCAAAJCQCcau6JAzA9%2B5p9CAAAkJAAAAAJ%2BTng6O76yWLxltfM%2Bzf9fCewad0iPBMAzjR34ACmYz9zAAEAABISAAAgIQGgBTXupxkbQvtq7GP3%2F5vhmwA5mG8FBFalbjTDBAAAEvJzwBxClAdWpW60wgSgFXf%2BeP6%2F%2BdaL5v%2BbQLv7t0adYm2eAeBwwjywLPWiKSYAHO5tpgDQHPuWJQgAAJCQANCSO9xfA4JSn5ojAHA040Roh%2F3KkvwaIMvxC4GAGtEVE4DW3P6%2FtY8A4FTqUpMEAJbz9tc6UxCdfcoKBAAASEgAaFGtcZurC4ir1v40%2Fm%2BWbwJkNb7pC1ATumACwGou9iwAhGNfsgYBoFXf82kAoDJ1qGl%2BDpj1rja%2B9yNnDiK4%2BHUV%2F7h7gi0zAWiZJgyoP6zJQ4Csf9XxXVMAqOodFa%2F%2BXfw3zwQAABISAFpX8yq85tUHZFdz%2F5n%2BdUEAAICEBIAemAJALq7%2BGYGfA2ZzfioY8rDfu2ECwObe%2BSvOIszFfmMkAkAvvvPD2kcA9E6d6YoAwDhclcD07DNG5IuAevLtHy4W76o4jvfFINB3faErJgCMp2b4gN7ZX4xMAOhN7ZSuSEF%2F%2B6p2XWESfg2QCbgXAH2xp3tUhtt%2B4J3t0bt%2Fte7f%2F9b%2F1P370At7mYm4BUCfRQt6YB8xIQGgV67AAXWEQwgATMfVC9g%2FhFWGWz0D0LX3BBjF3%2BZ5AFiJfcsMfAqAeYrZbT9wpmGp%2FfJrQc6T58N75xZA7zReQN1gHwJABhFCQJirGggswj6JUC%2BYhQBAruIGUdkfzKwMt9znRk8WlwRpwLe6woBT2JtUYAIAAAkJAJlEufKOcrUDEUTZD1HqA7Mpwy33ugWQzSWvX4Rw6321jwDqshepaNtHPala%2FG4RAkjqvUGC%2BA6XgSm5BZBRpKYbqQhCxnUfqR4wKwEgq0ibPlIxhEzrPVIdYHYCADFEKoowFeucQDwDkNnN9y0WlwZqvO5Dwrz7n9TK8M17lN3sLn3DIoyb7619BDAN%2B4xg3AIglkhFEsZiXROQAEC8q27Fkp5EW8%2FR9jvVlOEbbgFw3PuCFapvKlQ0zp4iMBMA4jbcaMUTWl6%2F0fY31W3XPgBYqogqXrQiWuOHA5gAcKqojVZRpQVR12nUfU1VZbjp%2Bz4GyJne%2F8aYZ%2BUb99Q%2BAtifPUNjTABoq9FGLbLkFnVdRt3HhCAA0J6oxZacrEcaJQDQ5tWDoksEkddh5P1LCGW40TMAHOGywEVux00KHTOzJ%2BiACQDtN9joxZi%2BRF9v0fcrYZThxrt9CoDlXPam2Gfqpu%2FXPgJ6Zw%2FQEQGAvgrgDkGAsVn3dKgMN5gAsKIPNBACbjQNYCTWO53yDAB9aqFoE591RMdMAOi%2FMJoGsCrrmwRMAOi%2FqbZUzKmvpfXS0j4knDJc7xkANnB5Q8Vyxw0KJgewlkmmDNff5WOAbObyN7d1Bm%2B4u%2FYREI01TEICADkL6A5BAOuWxAQAchfTHYJAPtYqLMpwnVsAjOiKRkPAjuvdGuie9QknCACMr%2BUiu0MQ6I81CWcQAJhG6wV3hyDQPusQDlSG6%2B70KQCmccVb%2Bjiz199V%2BwhYlbUHRyrDtQIAE%2FtgJ0HgOkEgPGsNliYAMI9eCvMOQSAe6wtWJgAwn56K9A5BoD5rCtYmADCv3gr2LmFgPtYQjKIM13gGgJld2WkI2HWtZwVGZ83A6AQA6ui9oO8QBDZnncBkynDNHT4GSD1XvjXP2b%2F2ztpHEJ%2F1ALMRAKgvU9HfJQyc5P2HKspwtQkAAXwoYQjY65pE0wHvde13AF4gABBL9ubQYyDwnvb3ntIFAYB4NIw2m4j3rc33jbQEAGLSTOI1Gu%2FJejR%2FgirDVbf7FABxffhttY8A1nP1Hc4coW3VPgA4lCJKi6xbGrBd%2BwBg6WJqGkB0Gj8NMQGgHYorkVmfNGZ74QkAWnLV8WnARzwbQLA1CY0xAaBNii4RWIc0zDMAtMs0gNprDxq2vXAPgNZddfuxf37k7bWPhCxrDTrgGQD68d%2B3Lxa%2FLgQw4fqCjrgFQJ9FWhBg7DUFnREA6JMgwFhrCDolANA3QYB11wx0zjMA5PD140X9o54R4Ig1Akn4FAC5fP17x%2F750YtrHwnR1gQk4xYAOQkCaPwkJwCQ294mYCrQP00fTvAMAOz62vEw8DG3B7p9b4ETTADgsGYhDLRL04dDCQBwGFOB9mj8sBSfAoBlfO27J%2F%2F9Y%2B9wziK%2FP8BSPAMAq%2FqvPc3m48JAiPcBWJlbALAJYWBemj6MRgCAqZqT6cD45xQYjQAAUxEINj9nwGQ8AwBz%2Beppze0Tnh8445wAszEBgEjNr%2BdQoNlDKD4GCJF89Tv7%2F%2B%2BfeOei%2BdcAhGICAL001TlCguYO3Sg7%2FzH857eH2gcCAMyj%2FMa7ytZMfwsACEQAAICEBAAASPsQ4OARAADIxAQAABISAAAgIQEAALJ%2BD8CO4T%2B%2B5UEAAOhc%2Bc13v9D7TQAAICEBAABy%2FxaAOwAAkIUJAABkfghwx%2FDvtxkDAECnym%2B950TfNwEAgIQEAABISAAAgOzPAOwY%2Fu1WzwEAQGfKb19ySs83AQCAhAQAAEhIAACAhM54BmDH8BXPAQBAL8onT73%2Fv8MEAAASEgAAIKF9bwHsGL5yi48DAkDjyiffW474NcDTaP8A0C23AAAgoQMDQPmd%2FUcGAEAbDuvlJgAAkNDBzwDs8BwAAHTpyDH%2F8K83iwEA0Jjyu5ce2uPdAgCAhLY2TRAAQCzL9O7DnwHY5SYAAHTFLQAASGipAFB%2Bz20AAGjBsj3bBAAAElrpAb%2FhX77paQAACKr8%2FvuW7usmAACQ0NZUyQIAmM%2BqPdoEAAASWuuKfviyZwEAIIryqdUn9CYAAJDQ2vf0hy9%2FwycCAKCy8qn3r9XLTQAAIKGNnuof%2FtkUAABqKX%2Bw3tX%2FxhOATf4wAFCvB7sFAAAJbRwATAEAYF5j9N7tUY7E5wEAoCmj3cMf%2FukmMQAAJlb%2B8LJRevdWtAMCAKbvtR4CBICERr9qH%2F7RrQAAGFv5o3En7VvRDxAAsisT9NZJbgEIAQAQu6eO8zHAfflQAABENem4fviHG6UAAFhT%2BeMPTNant1o9cADoWZm4h07%2BMUAhAADi9U7fAwAACc02oh%2B%2B5HkAADhK%2BfQ8t8%2B3entBANCqMmOvnL0pD1%2B6wScDAOA05dOXz9qTt3p%2FgQAQXanQG6s14%2BHvTQIAoPxJnQvjrWwvGACiqNkLq34MUAgAIKtS%2BUJ4K%2FsJAICMva%2F6Aewa%2Fu56nw4AoHvlT68I0XurTwCinRAAyNDrwgSAaCcGAHrucaECQMQTBAA99rZwB7Rr%2BKJnAgBoX%2FlMvOYfcgIQ%2FYQBQA%2B9LGwAiH7iAKDlHhb64HYNX7zORwQBaEb5zAfD99fwB7jX8LeCAABxlT%2BL3%2FibuAXQ8okFIJfSWI9qKgC0eIIB6F9psDc1d8B7uSUAQE2lwca%2Fq9kD3zV8wXMBAMyvfLbd5r%2Bj6YPfNXzhWp8SAGA25bNXNt8%2Fm38BewkCAEypdND4m30IMMsbA0AspbMe09WL2Wv4G7cFANhc%2BfO%2BGv%2BuLl%2FUXoIAAOsonTb%2BLm8BZHwDARhfSdA7un%2BBe5kGAJC98e9K80L3Gv76Gh8bBOCE8hcfStcP073gvQQBgNxKwsa%2FK%2B0L30sQAMilJG78u9KfgL0EAYC%2BafwnCQAHGD7vOQGAHpTPudrfjwBwBEEAoE0a%2F%2BEEgBUMn7%2FapwcAAiuf%2B7C%2BtiQnak3CAEAMmv56BIARDH9lMgAwp%2FKXrvQ3JQBMQCAAGJeGPz4BYAYCAcBqNPzpCQCVCAUAx2j2dQgAQQkIQC80%2BEVI%2Fw%2BD48onRErvCQAAAABJRU5ErkJggg%3D%3D%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAXg0lEQVR4nO3d%2BbMtV1UH8LNvrgQCIQlIIKAyQ5hCICQEkKEsFQccUETxDxRFFAcsC7UsBDMnkIEpE0kQBIKQeR7aunnvvnffe3c4Q3fvtff6fH4ggSrq9umz91rfXt3nnLIgpGEYhtrHADCGUkpxJuPxplQyPP%2B8Bg%2Bw04i2tvSiCpz0GWj2AKsRCqYnAExAwwcYl0AwPgFgBBo%2BwLwEgs0JAGvS9AFiEAbWIwCsQNMHiE0YWJ4AcARNH6BNwsDhBIADaPwAfRAE9icA7KHpA%2FRNGDhJAND4AdIpvnwodwBwxQ%2BQW0kcBFK%2BcI0fgOxBINUL1vgBOExJFARSvFCNH4BVlARBYGvROc0fAL3jTN0mHI0fgDGUTqcB3b0ojR%2BAKZTOgkBXtwA0fwD0mOV0kWY0fgDmVDqYBjT%2FAobnnh9qHwMA%2BZSz2g4BTd8C0PwB0IPW02R60fgBiKQ0OA1obgKg%2BQMQzdDg7eimAkCLJxiAHIbGelQTI4vWTioAuZUGbgmEnwBo%2FgC0ZmjgwjV0AGjhBAJAiz0sbACIfuIAoOVeFjIARD5hANBDTwsXAKKeKADoqbeFekpxeO65cCcIAMZSzjorTN8NMwHQ%2FAHo3RDoQjdEAIh0QgAgQ8%2BrHgCinAgAyNT7trKfAADI2AO3sr5wAKitZi%2BsEgA0fwCo2xNnDwCaPwDU742zfh5xeNbYHwAOUrbn%2B56A2SYAmj8AxOmVswQAzR8AYvXM6t8DAADMb%2FIA4OofAOL1zkkDgOYPADF76GQBQPMHgLi91DMAAJDQJAHA1T8AxO6powcAzR8A4vfWUQOA5g8A0xi7x3oGAAASGi0AuPoHgGmN2WtHCQCaPwDMY6ye6xYAACS0cQBw9Q8A8xqj95oAAEBCGwUAV%2F8AUMemPXjtAKD5A0Bdm%2FTi7fX%2F6tr%2FTwCgsrUmAMMz0%2F9OMQAwXU%2F2ECAAJLRyAHD1DwCxrNOb13gGwPQfAFJNAIZnntX9ASCgVXu0ZwAAIKGlA4CrfwCIbZVebQIAAAktFQBc%2FQNAG5bt2SYAAJCQAAAACR0ZAIz%2FAaAty%2FRuEwAASOjQAODqHwDadFQPNwEAgIQEAABI6MAAYPwPAG07rJebAABAQgf%2FHLDf%2FQOAbu07ARie9rO%2FANCDg3q6WwAAkJAAAAAJnREAjP8BoC%2F79XYTAABISAAAgIQEAADIHgDc%2FweAPp3e400AACAhAQAAEhIAACBzAHD%2FHwD6trfXmwAAQEICAADk%2Fjlgv%2F8LAFmYAABA1gAwPP2My38ASGC355sAAEDaZwBc%2FwNAKiYAAJCQAAAACQkAAJCQAAAAub8ICGjai2bYzk8%2FO%2F3fAGZRhqd8BwCEN0dzH4uQAE1oqKpAAi01%2BlVfg2AAoXRQbaBRPTT7TV%2BvUADVJKtAUFG2hr%2FOOREIYDYqEkxFw9%2F8nAkEMBkBAMai4Y9PIIDJCACwCU2%2F3vk2HYCNCACwKk0%2FBmEANiIAwDI0%2FdiEAViZAACH0fjbfc%2FcIoBDCQBwOk2%2FD6YCcCgBAHZp%2FP0yFYAzCADkpunnYioAJ2wvhpP%2FBdI4W%2FZNbzcMPOUXDslJFSQXjZ%2BD1oQgQDICADlo%2FCy7RgQBkhAA6JvGz7prRhCgcwIAfdL4GWsNCQJ0SgCgLxo%2FU60pQYDObNU%2BABiN5s%2BUrC86YwJA%2BxRm5l5rpgF0YHvhiwBo1dm%2FVPsIWGQPAs%2FUPhJYm1sAtEnzJwLrkIa5BUBbFFyirknTABpjAkA7NH8isz5pjAkA8SmstMI0gIaYABCb5k%2BLrFsaYAJATAroeqa8D%2B09We98eTaAoMrw5NN%2BEJhYNJqDRW4m3rc23zfSEgCIRRPpr2F4T%2Ft7T%2BmCAEAM2ZtEpubgva79DsALBADqy9gQMjX8o3j%2FoQoBgLoyFX9N%2F2jWA8ymDE94CJAKXpyg8T%2FpKn9j1glMRgBgfr0XdY1%2FfNYMjE4AYF69FnJNfz7WEIxCAGA%2BvRVuTb8%2BawrWJgAwj54KtcYfj%2FUFKxMAmF4vxVnjj89ag6UJAExHMaYWaw%2BOJAAwjR4KsCv%2B9lmHcCABgPG1XnQ1%2Fv5Yk3AGAYBxtVxoNf7%2BWZ9wggDAeFotrhp%2FPtYqCAAkLqgaP9YtiZkAkK%2BIavyczhomoa3aB0DjFE560FoobG3fEZIJADmKUGsFnnqsa5IwAWA9iiS9aikstrQPCccEgH6LTkuFnJisdTpmAkCfNH%2BsIziUAEB%2FV0SaP9nWUwv7knDK8PhTQ%2B2DoBEvedEitCeern0E9M4eoCMmACxH4YP4ITP6PiUUAYD2i0r0okxfoq%2B36PuVMNwCoN1iEr0Q0z%2F7g4aZAHAwxQ3aDaGR9y8hbC88AkhrHg9cdMm5Hs8J2mzVdw5hAsD%2BohY0zZ%2BIoq7LqPuYEMrw2JMyIqc65%2ByYZ%2BTxp2ofARzO3qEhJgCcSgGD%2FkJq1H1NVdt1%2Fzw0WlDhqDWr6RJcGR51C4DjXhrsKuExzZ%2FG2VME5hYAxyhU0H%2BIjbbPqUoAIF5RiFY0oaf1HG2%2FU40AQCzRiiWMwbomIAEgu0hXA4okPYu0viPte6rZXgy%2BBiCtl714EYq1CPOGgEefdMYTMwEgBoWIDKxzAhEAsop09a8okkmk9R6pDjA7ASCjSJs%2BUjGEjOs%2BUj1gVgIA9UQqgjA365%2FKyvDwE54CzOTcIGn%2FEc0fXmBPUokJQCYKDcQTJQxHqQ%2FMZnuxMABgbtYcxGRvZmICkMW5L1mE8MgTtY8A4omyL6LUCWYhAJCvyEFE9gczK8NDj5v59O7lAVL9w5o%2FLMV%2BZSYmAL2LUEyAtqgbKQgATM%2FVP9gvhCMA9CxCitf8oc19E6F%2BMCkBgL6LGLTK%2FmFifg64V%2BedU%2FsI%2FLwvtG5nCvDQ47WPgomYADANRQPsI0ITAHpU%2B%2Bpf84d%2B9lPtesJkBAAASKgMDzzmi4B6cn7ltP6g%2B4UwCXubkZkAMB7NH6ZjfzEyAaAnta8QgH6pL93xc8CM48HHnEmYY5%2Bd%2F9KK59kd456YAPSialEAUlBnurIt0LGxB1z9w6z77YKKgd8QoBsmAACQkADQg5pXA67%2BIde%2Bq1lvGJUAAAAJCQCtc%2FUPOZkCsCG%2FBsj6Bk8DQVr2f%2FNMAFjPLx515qA2%2B5ANCAAte8XLah8BkJX60zwBgNW56oA47EfWJAC0SvoGalOHmuabAFnNz937h5D78pWVbgl6FrhZJgAAkJAA0KJaSd%2FVP8RVa3%2FWqkdszM8BswKzPkBt6IUJAMv5%2BSPOFERnn7ICDwG25pfPrfN3XfwDB3nluYvF%2F7lIaI0JAAAkJABwNMke2mG%2FsiQBoCW1xv8AR1GfmiMAAEBCfg6Yw%2F3sYWcIWty3r3r5%2FH%2FXTwQ3xQQAABISAFpRI827%2Bod21di%2FNeoUaxMAACAhAQAAEvJNgBzMt%2F8Bq1I3mmEC0IILK9xXu9%2FT%2F9C8Gvu4Rr1iLQIAACTk54A5gDkesC71owUmAJzp%2FoecFeiF%2FcwBPAQY3avPm%2F9vCu%2FAJi48b7H4qQuJ6EwAACAhAQAAEhIAOJWxHfTHvmYfAgAAJOTngCN7zfnz%2F00%2F5wmM9QDzTx50LgMzAQCAhAQATpLWoV%2F2N6cRAAAgIQEAABLyTYCc5BsAgTGpKaGZAER1UYVPAACMSR0LTQAAgIT8HDDH%2FPgBZwIy7POLLpj5j7oPEJUJAAAk5CFAjhHSgSmoLWGZAABAQgIAACQkAABAQgIAACTk54Ajet0r5v%2BbfgYYmMJrL1gsfvQL5zYgEwBsTshEM%2BY4AQAAEhIAACAhAQAAEvJNgPimLmBavg0wJBMAAEjIrwEingMTMwKIyAQAABISAAAgIQ8BYjoHTMsdgJBMAAAgIQEAABISAAAgIQEAABLyc8D4KWBgWn5uPCQTAABISAAAgIQEAABISAAAgIR8EyC%2BpQuYlm8CDMkEAAAS8nPAiOfAxIwAIjIBAICEBAAWi9e%2FylmALOx3jvMQYET3%2FmyxeMPMTdmEDpiqnhGSCQAAJCQAAEBCAgAAJCQAAEBCfg6YY%2FxcJzAFtSUsEwAASEgA4Jg3XuhMQO%2Fsc%2FYQAAAgIQEgqnvur30EAJtRx0LzTYCc5NsAgTGpKaGZAABAQn4OmD3EdWBMakpkJgCc9KZXOxvQK%2Fub0wgAAJCQhwAju%2Funi8WbZ74qN7EDxqpfhGYCAAAJCQCcau6JAzA9%2B5p9CAAAkJAAAAAJ%2BTng6O76yWLxltfM%2Bzf9fCewad0iPBMAzjR34ACmYz9zAAEAABISAAAgIQGgBTXupxkbQvtq7GP3%2F5vhmwA5mG8FBFalbjTDBAAAEvJzwBxClAdWpW60wgSgFXf%2BeP6%2F%2BdaL5v%2BbQLv7t0adYm2eAeBwwjywLPWiKSYAHO5tpgDQHPuWJQgAAJCQANCSO9xfA4JSn5ojAHA040Roh%2F3KkvwaIMvxC4GAGtEVE4DW3P6%2FtY8A4FTqUpMEAJbz9tc6UxCdfcoKBAAASEgAaFGtcZurC4ir1v40%2Fm%2BWbwJkNb7pC1ATumACwGou9iwAhGNfsgYBoFXf82kAoDJ1qGl%2BDpj1rja%2B9yNnDiK4%2BHUV%2F7h7gi0zAWiZJgyoP6zJQ4Csf9XxXVMAqOodFa%2F%2BXfw3zwQAABISAFpX8yq85tUHZFdz%2F5n%2BdUEAAICEBIAemAJALq7%2BGYGfA2ZzfioY8rDfu2ECwObe%2BSvOIszFfmMkAkAvvvPD2kcA9E6d6YoAwDhclcD07DNG5IuAevLtHy4W76o4jvfFINB3faErJgCMp2b4gN7ZX4xMAOhN7ZSuSEF%2F%2B6p2XWESfg2QCbgXAH2xp3tUhtt%2B4J3t0bt%2Fte7f%2F9b%2F1P370At7mYm4BUCfRQt6YB8xIQGgV67AAXWEQwgATMfVC9g%2FhFWGWz0D0LX3BBjF3%2BZ5AFiJfcsMfAqAeYrZbT9wpmGp%2FfJrQc6T58N75xZA7zReQN1gHwJABhFCQJirGggswj6JUC%2BYhQBAruIGUdkfzKwMt9znRk8WlwRpwLe6woBT2JtUYAIAAAkJAJlEufKOcrUDEUTZD1HqA7Mpwy33ugWQzSWvX4Rw6321jwDqshepaNtHPala%2FG4RAkjqvUGC%2BA6XgSm5BZBRpKYbqQhCxnUfqR4wKwEgq0ibPlIxhEzrPVIdYHYCADFEKoowFeucQDwDkNnN9y0WlwZqvO5Dwrz7n9TK8M17lN3sLn3DIoyb7619BDAN%2B4xg3AIglkhFEsZiXROQAEC8q27Fkp5EW8%2FR9jvVlOEbbgFw3PuCFapvKlQ0zp4iMBMA4jbcaMUTWl6%2F0fY31W3XPgBYqogqXrQiWuOHA5gAcKqojVZRpQVR12nUfU1VZbjp%2Bz4GyJne%2F8aYZ%2BUb99Q%2BAtifPUNjTABoq9FGLbLkFnVdRt3HhCAA0J6oxZacrEcaJQDQ5tWDoksEkddh5P1LCGW40TMAHOGywEVux00KHTOzJ%2BiACQDtN9joxZi%2BRF9v0fcrYZThxrt9CoDlXPam2Gfqpu%2FXPgJ6Zw%2FQEQGAvgrgDkGAsVn3dKgMN5gAsKIPNBACbjQNYCTWO53yDAB9aqFoE591RMdMAOi%2FMJoGsCrrmwRMAOi%2FqbZUzKmvpfXS0j4knDJc7xkANnB5Q8Vyxw0KJgewlkmmDNff5WOAbObyN7d1Bm%2B4u%2FYREI01TEICADkL6A5BAOuWxAQAchfTHYJAPtYqLMpwnVsAjOiKRkPAjuvdGuie9QknCACMr%2BUiu0MQ6I81CWcQAJhG6wV3hyDQPusQDlSG6%2B70KQCmccVb%2Bjiz199V%2BwhYlbUHRyrDtQIAE%2FtgJ0HgOkEgPGsNliYAMI9eCvMOQSAe6wtWJgAwn56K9A5BoD5rCtYmADCv3gr2LmFgPtYQjKIM13gGgJld2WkI2HWtZwVGZ83A6AQA6ui9oO8QBDZnncBkynDNHT4GSD1XvjXP2b%2F2ztpHEJ%2F1ALMRAKgvU9HfJQyc5P2HKspwtQkAAXwoYQjY65pE0wHvde13AF4gABBL9ubQYyDwnvb3ntIFAYB4NIw2m4j3rc33jbQEAGLSTOI1Gu%2FJejR%2FgirDVbf7FABxffhttY8A1nP1Hc4coW3VPgA4lCJKi6xbGrBd%2BwBg6WJqGkB0Gj8NMQGgHYorkVmfNGZ74QkAWnLV8WnARzwbQLA1CY0xAaBNii4RWIc0zDMAtMs0gNprDxq2vXAPgNZddfuxf37k7bWPhCxrDTrgGQD68d%2B3Lxa%2FLgQw4fqCjrgFQJ9FWhBg7DUFnREA6JMgwFhrCDolANA3QYB11wx0zjMA5PD140X9o54R4Ig1Akn4FAC5fP17x%2F750YtrHwnR1gQk4xYAOQkCaPwkJwCQ294mYCrQP00fTvAMAOz62vEw8DG3B7p9b4ETTADgsGYhDLRL04dDCQBwGFOB9mj8sBSfAoBlfO27J%2F%2F9Y%2B9wziK%2FP8BSPAMAq%2FqvPc3m48JAiPcBWJlbALAJYWBemj6MRgCAqZqT6cD45xQYjQAAUxEINj9nwGQ8AwBz%2Beppze0Tnh8445wAszEBgEjNr%2BdQoNlDKD4GCJF89Tv7%2F%2B%2BfeOei%2BdcAhGICAL001TlCguYO3Sg7%2FzH857eH2gcCAMyj%2FMa7ytZMfwsACEQAAICEBAAASPsQ4OARAADIxAQAABISAAAgIQEAALJ%2BD8CO4T%2B%2B5UEAAOhc%2Bc13v9D7TQAAICEBAABy%2FxaAOwAAkIUJAABkfghwx%2FDvtxkDAECnym%2B950TfNwEAgIQEAABISAAAgOzPAOwY%2Fu1WzwEAQGfKb19ySs83AQCAhAQAAEhIAACAhM54BmDH8BXPAQBAL8onT73%2Fv8MEAAASEgAAIKF9bwHsGL5yi48DAkDjyiffW474NcDTaP8A0C23AAAgoQMDQPmd%2FUcGAEAbDuvlJgAAkNDBzwDs8BwAAHTpyDH%2F8K83iwEA0Jjyu5ce2uPdAgCAhLY2TRAAQCzL9O7DnwHY5SYAAHTFLQAASGipAFB%2Bz20AAGjBsj3bBAAAElrpAb%2FhX77paQAACKr8%2FvuW7usmAACQ0NZUyQIAmM%2BqPdoEAAASWuuKfviyZwEAIIryqdUn9CYAAJDQ2vf0hy9%2FwycCAKCy8qn3r9XLTQAAIKGNnuof%2FtkUAABqKX%2Bw3tX%2FxhOATf4wAFCvB7sFAAAJbRwATAEAYF5j9N7tUY7E5wEAoCmj3cMf%2FukmMQAAJlb%2B8LJRevdWtAMCAKbvtR4CBICERr9qH%2F7RrQAAGFv5o3En7VvRDxAAsisT9NZJbgEIAQAQu6eO8zHAfflQAABENem4fviHG6UAAFhT%2BeMPTNant1o9cADoWZm4h07%2BMUAhAADi9U7fAwAACc02oh%2B%2B5HkAADhK%2BfQ8t8%2B3entBANCqMmOvnL0pD1%2B6wScDAOA05dOXz9qTt3p%2FgQAQXanQG6s14%2BHvTQIAoPxJnQvjrWwvGACiqNkLq34MUAgAIKtS%2BUJ4K%2FsJAICMva%2F6Aewa%2Fu56nw4AoHvlT68I0XurTwCinRAAyNDrwgSAaCcGAHrucaECQMQTBAA99rZwB7Rr%2BKJnAgBoX%2FlMvOYfcgIQ%2FYQBQA%2B9LGwAiH7iAKDlHhb64HYNX7zORwQBaEb5zAfD99fwB7jX8LeCAABxlT%2BL3%2FibuAXQ8okFIJfSWI9qKgC0eIIB6F9psDc1d8B7uSUAQE2lwca%2Fq9kD3zV8wXMBAMyvfLbd5r%2Bj6YPfNXzhWp8SAGA25bNXNt8%2Fm38BewkCAEypdND4m30IMMsbA0AspbMe09WL2Wv4G7cFANhc%2BfO%2BGv%2BuLl%2FUXoIAAOsonTb%2BLm8BZHwDARhfSdA7un%2BBe5kGAJC98e9K80L3Gv76Gh8bBOCE8hcfStcP073gvQQBgNxKwsa%2FK%2B0L30sQAMilJG78u9KfgL0EAYC%2BafwnCQAHGD7vOQGAHpTPudrfjwBwBEEAoE0a%2F%2BEEgBUMn7%2FapwcAAiuf%2B7C%2BtiQnak3CAEAMmv56BIARDH9lMgAwp%2FKXrvQ3JQBMQCAAGJeGPz4BYAYCAcBqNPzpCQCVCAUAx2j2dQgAQQkIQC80%2BEVI%2Fw%2BD48onRErvCQAAAABJRU5ErkJggg%3D%3D%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%2C%22purpose%22%3A%22maskable%22%7D%5D%7D">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+</head>
+<body>
+
+<div id="splash">
+  <canvas id="flowBack"></canvas>
+  <canvas id="flowFront"></canvas>
+  <canvas id="geo"></canvas>
+  <canvas id="overlayCv"></canvas>
+  <button id="shot" aria-label="保存图片">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 8.5h3.2l1.4-2h8.8l1.4 2H21v10H3z"/>
+      <circle cx="12" cy="13.4" r="3.3"/>
+    </svg>
+  </button>
+</div>
+
+
+<div id="shotLayer">
+  <img id="shotImg" alt="">
+  <div class="tip">長 按 保 存</div>
+  <button class="close" id="shotClose">關 閉</button>
+</div>
+
+<div id="app">
+  <div id="appbg"></div>
+  <canvas id="mapCv"></canvas>
+  <div id="sky"></div>
+  <div id="stars"></div>
+  <div id="ruler"></div>
+  <div id="bar">
+    <div>
+      <div class="n">絮語</div>
+      <div class="sub">WHISPER · 001</div>
+    </div>
+    <div class="s"></div>
+    <div class="t"><i></i>在</div>
+    <button id="cfg" aria-label="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+           stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>
+      </svg>
+    </button>
+  </div>
+  <div id="log"><div id="box">
+    <div class="daysep"><span id="tSep">--:--</span></div>
+    <div id="typing"><i></i><i></i><i></i></div>
+  </div></div>
+  <div id="err"></div>
+  <div id="comp">
+    <div id="compi">
+      <textarea id="in" rows="1" placeholder="說點什麼……"></textarea>
+      <button id="send" aria-label="发送"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14"/><path d="M12 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+
+  <div id="panel">
+    <div class="box">
+      <h3>設置</h3>
+      <div>
+        <label>API KEY</label>
+        <input id="pKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+      </div>
+      <div>
+        <label>BASE URL</label>
+        <input id="pUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://api.deepseek.com">
+      </div>
+      <div>
+        <label>MODEL</label>
+        <input id="pModel" type="text" autocomplete="off" spellcheck="false" placeholder="deepseek-chat">
+      </div>
+      <div>
+        <label>SYSTEM（留空 = 不加人设）</label>
+        <input id="pSys" type="text" autocomplete="off" spellcheck="false" placeholder="留空就和官方一样">
+      </div>
+      <div class="note">
+        Key 只存在本機（localStorage），不會上傳。<br>
+        若提示 CORS，是瀏覽器攔截了跨域請求，需要代理。
+      </div>
+      <div class="btns">
+        <button class="cancel" id="pCancel">取 消</button>
+        <button class="save" id="pSave">保 存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   流场
+   ============================================================ */
+let seed=Math.random()*1000;
+function n2(x,y){
+  const s=Math.sin(x*12.9898+y*78.233+seed)*43758.5453;
+  return s-Math.floor(s);
+}
+function sn(x,y){
+  const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+  const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const a=n2(xi,yi),b=n2(xi+1,yi),c=n2(xi,yi+1),d=n2(xi+1,yi+1);
+  return (a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v;
+}
+
+let W,H,DPR,t=0,speed=1;
+let PX=-9999,PY=-9999,PF=0,PR=0;
+/* 停留成涡 */
+let holdT=0, HF=0, pActive=false;
+let lastPX=-9999, lastPY=-9999;
+let dirFlip=1;
+
+const layers=[
+  {cv:document.getElementById('flowBack'), ctx:null, n:120, wMul:2.2, oMul:.80, step:2.6, lines:[]},
+  {cv:document.getElementById('flowFront'),ctx:null, n:250, wMul:1.30, oMul:1.0, step:2.2, lines:[]}
+];
+
+function spawn(L,cfg){
+  const a=Math.random()*Math.PI*2, d=Math.pow(Math.random(),0.58);
+  L.x=W*0.5+Math.cos(a)*d*W*0.46;
+  L.y=H*0.46+Math.sin(a)*d*H*0.44;
+  L.left=(cfg===layers[0]?120:60)+Math.random()*260;
+  L.o=(0.20+Math.random()*0.72)*cfg.oMul;
+}
+
+/* ============================================================
+   标题：canvas 画（渐变可靠，且与截图完全一致）
+   ============================================================ */
+
+/* ============================================================
+   开屏文字层（全部画在 canvas 上 → 屏幕与导出完全一致）
+   ============================================================ */
+const ov = document.getElementById('overlayCv');
+let liveTxt = '— — —';
+let ovT = 0;
+
+function drawOverlay(){
+  const W = innerWidth, H = innerHeight;
+  const dd = Math.min(devicePixelRatio||1, 2);
+  if (ov.width !== Math.round(W*dd) || ov.height !== Math.round(H*dd)) {
+    ov.width = Math.round(W*dd);
+    ov.height = Math.round(H*dd);
+    ov.style.width = W+'px';
+    ov.style.height = H+'px';
+  }
+  const g = ov.getContext('2d');
+  g.setTransform(dd,0,0,dd,0,0);
+  g.clearRect(0,0,W,H);
+
+  ovT += 0.016;
+  const breathe = 0.9 + 0.1*Math.sin(ovT*0.9);
+
+  /* ---- 1. 光晕 ---- */
+  const Rg = Math.min(W*1.35, 880) / 2;
+  const gl = g.createRadialGradient(W/2, H*0.44, 0, W/2, H*0.44, Rg*breathe);
+  gl.addColorStop(0,   'rgba(255,180,195,0.16)');
+  gl.addColorStop(0.24,'rgba(255,159,180,0.075)');
+  gl.addColorStop(0.48,'rgba(201,168,255,0.045)');
+  gl.addColorStop(0.70,'rgba(190,150,225,0.02)');
+  gl.addColorStop(1,   'rgba(0,0,0,0)');
+  g.fillStyle = gl;
+  g.fillRect(0,0,W,H);
+
+  /* ---- 2. 暗角 ---- */
+  {
+    const rx = 0.78*W, ry = 0.70*H;
+    g.save();
+    g.translate(W/2, H*0.46);
+    g.scale(1, ry/rx);
+    const vg = g.createRadialGradient(0,0,rx*0.26,0,0,rx);
+    vg.addColorStop(0,'rgba(4,3,8,0)');
+    vg.addColorStop(1,'rgba(4,3,8,0.90)');
+    g.fillStyle = vg;
+    g.fillRect(-rx*3,-rx*3,rx*6,rx*6);
+    g.restore();
+  }
+
+  /* ---- 3. 版式（以底部为基准，和 CSS 的 19vh 对应） ---- */
+  const left = W*0.07;
+  const bottomHero = H - H*0.19;
+
+  const subFs = 9, subLh = 22.5;
+  const subTop = bottomHero - subLh*2;
+  const gapTop = Math.min(34, Math.max(18, H*0.035));
+  const titleFs = Math.max(24, Math.min(W*0.072, 38));
+  const titleH = titleFs*1.7;
+  const titleTop = subTop - gapTop - titleH;
+  const enGap = Math.min(26, Math.max(14, H*0.03));
+  const enH = 11;
+  const enTop = titleTop - enGap - enH;
+
+  /* ---- 4. WHISPER ---- */
+  g.font = '400 8.5px ui-monospace, monospace';
+  g.textBaseline='middle';
+  g.textAlign='left';
+  g.fillStyle='rgba(242,237,242,0.54)';
+  {
+    const ls = 8.5*0.58;
+    let x = left;
+    for (const ch of 'WHISPER'){
+      g.fillText(ch, x, enTop + enH/2);
+      x += g.measureText(ch).width + ls;
+    }
+  }
+
+  /* ---- 5. 标题「絮語」 ---- */
+  {
+    const fs = titleFs, gap = fs*0.42;
+    const grd = g.createLinearGradient(0, titleTop, 0, titleTop+titleH);
+    grd.addColorStop(0,   '#F2DDE7');
+    grd.addColorStop(0.55,'#E2B9C9');
+    grd.addColorStop(1,   '#C892A8');
+    g.font = '400 '+fs+'px "Noto Serif SC","Songti SC","SimSun",serif';
+    g.fillStyle = grd;
+    const by = titleTop + fs*1.12;
+    g.fillText('絮', left, by);
+    g.fillText('語', left + fs + gap, by);
+  }
+
+  /* ---- 6. 副标题两行 ---- */
+  g.font = '400 9px ui-monospace, monospace';
+  g.fillStyle='rgba(242,237,242,0.34)';
+  g.fillText('我們都是',   left, subTop + subLh*0.62);
+  g.fillText('宇宙裡的塵', left, subTop + subLh*1.62);
+
+  /* ---- 7. 角标 001 ---- */
+  g.font = '400 7.5px ui-monospace, monospace';
+  g.fillStyle='rgba(242,237,242,0.46)';
+  g.fillText('001', left, 34);
+
+  /* ---- 8. 右下经纬度 ---- */
+  g.textAlign='right';
+  const rx2 = W - W*0.07;
+  g.font = '400 7.5px ui-monospace, monospace';
+  g.fillStyle='rgba(242,237,242,0.32)';
+  g.fillText('N 34°11′', rx2, H - 84);
+  g.fillStyle='rgba(242,237,242,0.46)';
+  g.fillText('E 120°42′', rx2, H - 70);
+  g.fillStyle='rgba(242,237,242,0.32)';
+  g.fillText(liveTxt, rx2, H - 56);
+  g.textAlign='left';
+
+  /* ---- 9. 底部提示 ---- */
+  g.font = '400 7.5px ui-monospace, monospace';
+  g.fillStyle='rgba(242,237,242,0.30)';
+  {
+    const ls = 7.5*0.42;
+    let x = left;
+    for (const ch of '拖 動 攪 動 · 點 一 下 進 入'){
+      g.fillText(ch, x, H - 34);
+      x += g.measureText(ch).width + ls;
+    }
+  }
+
+  requestAnimationFrame(drawOverlay);
+}
+
+setInterval(()=>{
+  const a=(Math.random()*360).toFixed(1).padStart(5,'0');
+  const b=(Math.random()*9).toFixed(3);
+  liveTxt = a+'° · '+b;
+}, 620);
+
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(drawOverlay); }
+drawOverlay();
+
+/* ============================================================
+   截图：把四层 canvas 原样叠起来导出（不重画）
+   ============================================================ */
+/* ---------- 导出图的调色 ---------- */
+const PP = {
+  lift:    0.86,   /* 伽马：小于 1 提亮暗部（0.86 比 1 亮） */
+  gain:    1.16,   /* 整体增益 */
+  contrast:1.06,   /* 对比 */
+  sat:     1.10    /* 饱和 */
+};
+
+function postProcess(c){
+  const g = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  let img;
+  try { img = g.getImageData(0,0,W,H); }
+  catch(e){ return; }              /* 跨域等异常就跳过 */
+
+  const d = img.data;
+
+  /* 亮度/对比 LUT */
+  const lut = new Uint8ClampedArray(256);
+  for(let i=0;i<256;i++){
+    let v = i/255;
+    v = Math.pow(v, PP.lift);
+    v = v * PP.gain;
+    v = (v - 0.5) * PP.contrast + 0.5;
+    lut[i] = Math.max(0, Math.min(255, v*255));
+  }
+
+  const k = PP.sat;
+  for(let i=0;i<d.length;i+=4){
+    let r = lut[d[i]], gr = lut[d[i+1]], b = lut[d[i+2]];
+    const l = 0.2126*r + 0.7152*gr + 0.0722*b;
+    r = l + (r-l)*k;
+    gr = l + (gr-l)*k;
+    b = l + (b-l)*k;
+    d[i]   = r < 0 ? 0 : (r > 255 ? 255 : r);
+    d[i+1] = gr < 0 ? 0 : (gr > 255 ? 255 : gr);
+    d[i+2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+  }
+
+  g.putImageData(img,0,0);
+}
+
+function saveImage(){
+  const dd = Math.min(devicePixelRatio||1, 2);
+  const W = innerWidth, H = innerHeight;
+  const c = document.createElement('canvas');
+  c.width = Math.round(W*dd);
+  c.height = Math.round(H*dd);
+  const g = c.getContext('2d');
+  g.setTransform(dd,0,0,dd,0,0);
+
+  /* 底色 */
+  const bg = g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#0C0913');
+  bg.addColorStop(0.55,'#0A0810');
+  bg.addColorStop(1,'#0D0A14');
+  g.fillStyle = bg;
+  g.fillRect(0,0,W,H);
+
+  const fb = document.getElementById('flowBack');
+  const ff = document.getElementById('flowFront');
+  const ge = document.getElementById('geo');
+
+  /* 后层：模糊 + 62% */
+  try {
+    g.save();
+    g.filter = 'blur(7px)';
+    g.globalAlpha = 0.62;
+    g.drawImage(fb, 0,0, W,H);
+    g.restore();
+  } catch(e){
+    g.save(); g.globalAlpha = 0.62; g.drawImage(fb,0,0,W,H); g.restore();
+  }
+
+  g.drawImage(ff, 0,0, W,H);
+  g.drawImage(ge, 0,0, W,H);
+  g.drawImage(ov, 0,0, W,H);
+
+  /* ---------- 后处理：抬暗部 + 微对比 + 微饱和 ---------- */
+  postProcess(c);
+
+  const url = c.toDataURL('image/png');
+
+  const layer = document.getElementById('shotLayer');
+  document.getElementById('shotImg').src = url;
+  layer.classList.add('on');
+}
+
+
+document.getElementById('shotClose').addEventListener('click', e=>{
+  e.stopPropagation();
+  document.getElementById('shotLayer').classList.remove('on');
+});
+document.getElementById('shotLayer').addEventListener('click', e=>{
+  if(e.target.id === 'shotLayer') e.currentTarget.classList.remove('on');
+});
+
+document.getElementById('shot').addEventListener('click', e=>{
+  e.stopPropagation();
+  saveImage();
+});
+
+/* ============================================================
+   几何层：同心圆 + 边缘刻度 + 斜线 + 星点 + 图注
+   ============================================================ */
+const geoCv=document.getElementById('geo');
+const geoCtx=geoCv.getContext('2d');
+let geoRot=0, geoW=0, geoH=0, geoD=1;
+
+function geoInit(){
+  geoD=Math.min(devicePixelRatio||1,2);
+  geoW=Math.floor(innerWidth*geoD); geoH=Math.floor(innerHeight*geoD);
+  geoCv.width=geoW; geoCv.height=geoH;
+  geoCv.style.width=innerWidth+'px';
+  geoCv.style.height=innerHeight+'px';
+}
+
+/* 星点（位置固定，只闪烁） */
+const gStars=[];
+for(let i=0;i<26;i++){
+  gStars.push({
+    x:0.07+Math.random()*0.86,
+    y:0.07+Math.random()*0.86,
+    r:0.8+Math.random()*1.9,
+    a:0.34+Math.random()*0.60,
+    ph:Math.random()*Math.PI*2,
+    flare:Math.random()<0.32
+  });
+}
+
+/* 图注 */
+const gLabels=[
+  {x:0.70,y:0.250, dx: 0.095, dy:-0.038, t:'α · 0.42', sub:'m 6.1'},
+  {x:0.15,y:0.330, dx: 0.085, dy: 0.028, t:'β · 1.08', sub:'m 3.7'},
+  {x:0.81,y:0.620, dx:-0.100, dy: 0.036, t:'γ · 2.35', sub:'m 8.4'},
+  {x:0.28,y:0.795, dx: 0.090, dy:-0.030, t:'δ · 0.77', sub:'m 5.2'}
+];
+
+function geoDraw(){
+  const g=geoCtx;
+  const cx=geoW/2, cy=geoH*0.46;
+  const R=Math.min(geoW,geoH)*0.5;
+  g.clearRect(0,0,geoW,geoH);
+
+  /* ---- 星点（不随仪器转） ---- */
+  const tt=performance.now()*0.001;
+  for(const s of gStars){
+    const px=s.x*geoW, py=s.y*geoH;
+    const tw=0.55+0.45*Math.sin(tt*1.25+s.ph);
+    const a=s.a*tw;
+    g.beginPath();
+    g.arc(px,py,s.r*geoD,0,Math.PI*2);
+    g.fillStyle='rgba(255,232,242,'+(a*1.0).toFixed(3)+')';
+    g.fill();
+    if(s.flare){
+      const L=s.r*geoD*7;
+      g.strokeStyle='rgba(255,205,220,'+(a*0.70).toFixed(3)+')';
+      g.lineWidth=0.5*geoD;
+      g.beginPath();
+      g.moveTo(px-L,py); g.lineTo(px+L,py);
+      g.moveTo(px,py-L); g.lineTo(px,py+L);
+      g.stroke();
+    }
+  }
+
+  /* ---- 图注 ---- */
+  g.font=(7.6*geoD)+'px ui-monospace, monospace';
+  g.textBaseline='middle';
+  for(const l of gLabels){
+    const x0=l.x*geoW, y0=l.y*geoH;
+    const x1=(l.x+l.dx)*geoW, y1=(l.y+l.dy)*geoH;
+    g.beginPath(); g.arc(x0,y0,1.5*geoD,0,Math.PI*2);
+    g.fillStyle='rgba(255,205,222,.92)'; g.fill();
+
+    g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1);
+    g.strokeStyle='rgba(255,175,200,.34)'; g.lineWidth=0.6*geoD; g.stroke();
+
+    const dir=l.dx>0?1:-1;
+    g.beginPath(); g.moveTo(x1,y1); g.lineTo(x1+dir*6*geoD,y1);
+    g.strokeStyle='rgba(255,175,200,.50)'; g.lineWidth=0.6*geoD; g.stroke();
+
+    g.textAlign = dir>0 ? 'left' : 'right';
+    const tx=x1+dir*9*geoD;
+    g.fillStyle='rgba(244,240,246,.74)';
+    g.fillText(l.t, tx, y1-4*geoD);
+    g.fillStyle='rgba(244,240,246,.44)';
+    g.fillText(l.sub, tx, y1+5*geoD);
+  }
+  g.textAlign='left';
+
+  /* ---- 仪器 ---- */
+  g.save();
+  g.translate(cx,cy);
+  /* ---- 内盘：密集星盘纹（在同心圆里面） ---- */
+  const IR=R*0.55;
+
+  // 24 圈细纹（间距递变，形成唱片/星盘那种纹）
+  for(let i=1;i<=12;i++){
+    const t=i/12;
+    const rr=IR*Math.pow(t,0.80);
+    g.beginPath(); g.arc(0,0,rr,0,Math.PI*2);
+    g.strokeStyle='rgba(255,185,212,'+(0.075*(1-t*0.45)).toFixed(3)+')';
+    g.lineWidth=0.45*geoD; g.stroke();
+  }
+
+  // 96 根放射刻度（每 8 根一长）
+  for(let i=0;i<48;i++){
+    const a=(i/48)*Math.PI*2 + geoRot*0.22;
+    const major=(i%6===0);
+    const r0=IR*(major?0.955:0.975);
+    const r1=IR*1.0;
+    g.beginPath();
+    g.moveTo(Math.cos(a)*r0, Math.sin(a)*r0);
+    g.lineTo(Math.cos(a)*r1, Math.sin(a)*r1);
+    g.strokeStyle=major?'rgba(255,195,220,.34)':'rgba(255,195,220,.13)';
+    g.lineWidth=(major?0.75:0.45)*geoD;
+    g.stroke();
+  }
+
+
+
+
+  const rings=[0.56,0.72,0.88,1.04];
+  for(let i=0;i<rings.length;i++){
+    g.beginPath();
+    g.arc(0,0,R*rings[i],0,Math.PI*2);
+    g.strokeStyle='rgba(255,180,205,'+(0.17-i*0.02).toFixed(3)+')';
+    g.lineWidth=0.6*geoD;
+    g.stroke();
+  }
+
+  /* ---- 16 条放射细线（由中心向外散去） ---- */
+  for(let i=0;i<16;i++){
+    const a=(i/16)*Math.PI*2 + geoRot*0.5;
+    const r0=R*0.17, r1=R*(0.60 + (i%3)*0.14);
+    const x0=Math.cos(a)*r0, y0=Math.sin(a)*r0;
+    const x1=Math.cos(a)*r1, y1=Math.sin(a)*r1;
+    const lg=g.createLinearGradient(x0,y0,x1,y1);
+    lg.addColorStop(0,   'rgba(255,210,228,.26)');
+    lg.addColorStop(0.45,'rgba(214,175,238,.12)');
+    lg.addColorStop(1,   'rgba(214,175,238,0)');
+    g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1);
+    g.strokeStyle=lg; g.lineWidth=0.65*geoD; g.stroke();
+  }
+  /* ---- 中心：小方框 + 读数（不画圆、不画亮点） ---- */
+  g.strokeStyle='rgba(255,195,218,.22)';
+  g.lineWidth=0.7*geoD;
+  g.strokeRect(-4.5*geoD,-4.5*geoD,9*geoD,9*geoD);
+
+  g.textAlign='center';
+  g.textBaseline='top';
+  g.font=(6.2*geoD)+'px ui-monospace, monospace';
+  g.fillStyle='rgba(244,240,246,.34)';
+  g.fillText('0.000', 0, 8*geoD);
+  g.fillStyle='rgba(244,240,246,.16)';
+  g.fillText('N 00.0', 0, 17*geoD);
+  g.textAlign='left';
+  g.textBaseline='alphabetic';
+  g.save();
+  g.rotate(geoRot);
+  const ticks=96;
+  for(let i=0;i<ticks;i++){
+    const a=(i/ticks)*Math.PI*2;
+    const major=(i%6===0);
+    const r0=R*1.04, r1=R*1.04+(major?9:4)*geoD;
+    g.beginPath();
+    g.moveTo(Math.cos(a)*r0, Math.sin(a)*r0);
+    g.lineTo(Math.cos(a)*r1, Math.sin(a)*r1);
+    g.strokeStyle=major?'rgba(255,185,208,.50)':'rgba(255,185,208,.22)';
+    g.lineWidth=(major?0.8:0.5)*geoD;
+    g.stroke();
+  }
+  g.restore();
+
+  g.strokeStyle='rgba(255,185,208,.15)';
+  g.lineWidth=0.6*geoD;
+  for(const ang of [0.62, 2.55]){
+    g.beginPath();
+    g.moveTo(Math.cos(ang)*R*1.1, Math.sin(ang)*R*1.1);
+    g.lineTo(Math.cos(ang+Math.PI)*R*1.1, Math.sin(ang+Math.PI)*R*1.1);
+    g.stroke();
+  }
+
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2 - Math.PI/2;
+    const x=Math.cos(a)*R*1.14, y=Math.sin(a)*R*1.14;
+    const s=5*geoD;
+    g.strokeStyle='rgba(255,185,208,.42)';
+    g.lineWidth=0.7*geoD;
+    g.beginPath();
+    g.moveTo(x-s,y); g.lineTo(x+s,y);
+    g.moveTo(x,y-s); g.lineTo(x,y+s);
+    g.stroke();
+  }
+
+  g.restore();
+
+  geoRot += 0.0009;
+  requestAnimationFrame(geoDraw);
+}
+
+geoInit();
+geoDraw();
+addEventListener('resize', geoInit);
+
+function init(){
+  DPR=Math.min(devicePixelRatio||1,2);
+  W=innerWidth*DPR; H=innerHeight*DPR;
+  seed=Math.random()*1000;
+  for(const cfg of layers){
+    cfg.cv.width=W; cfg.cv.height=H;
+    cfg.cv.style.width=innerWidth+'px';
+    cfg.cv.style.height=innerHeight+'px';
+    cfg.ctx=cfg.cv.getContext('2d');
+    cfg.lines=[];
+    for(let i=0;i<cfg.n;i++){
+      const L={w:(0.35+Math.random()*1.15)*cfg.wMul, col:(Math.random()<0.46?0:(Math.random()<0.62?1:2))};
+      spawn(L,cfg); cfg.lines.push(L);
+    }
+    cfg.ctx.fillStyle='#09070E'; cfg.ctx.fillRect(0,0,W,H);
+    for(let s=0;s<50;s++) for(const L of cfg.lines) stepLine(L,cfg);
+  }
+  document.getElementById('splash').classList.add('ready');
+}
+
+function stepLine(L,cfg){
+  const c=cfg.ctx;
+  const n=sn(L.x*0.0016+t, L.y*0.0016-t);
+  let ang=n*Math.PI*4;
+
+  if(PF>0.01 || PR>0 || HF>0.01){
+    const dx=L.x-PX, dy=L.y-PY, d=Math.hypot(dx,dy);
+    const R=Math.max(W,H)*0.26;
+    if(d<R && d>1){
+      let w=0;
+      const f=1-d/R;
+      if(PF>0.01){ w+=f*f*PF*1.35; }
+      /* 停留 → 持续的涡（绕着手指转圈） */
+      if(HF>0.01){
+        w+=f*f*HF*1.75;
+        // 极近处也不要穿过手指，留一个小空
+        if(d < Math.max(W,H)*0.012) w*=0.2;
+      }
+      if(PR>0){
+        const band=Math.abs(d-PR)/(Math.max(W,H)*0.10);
+        if(band<1) w+=(1-band)*0.85;
+      }
+      w=Math.min(1,w);
+      if(w>0){
+        const tan=Math.atan2(dy,dx)+Math.PI/2*dirFlip;
+        const vx=Math.cos(ang)*(1-w)+Math.cos(tan)*w;
+        const vy=Math.sin(ang)*(1-w)+Math.sin(tan)*w;
+        ang=Math.atan2(vy,vx);
+      }
+    }
+  }
+
+  const st=cfg.step*DPR*speed;
+  const nx=L.x+Math.cos(ang)*st, ny=L.y+Math.sin(ang)*st;
+
+  c.beginPath(); c.moveTo(L.x,L.y); c.lineTo(nx,ny);
+  if(L.col===0){
+    c.strokeStyle=`rgba(255,159,180,${L.o.toFixed(3)})`;
+  } else if(L.col===1){
+    c.strokeStyle=`rgba(201,168,255,${(L.o*0.88).toFixed(3)})`;
+  } else {
+    c.strokeStyle=`rgba(255,224,214,${(L.o*0.72).toFixed(3)})`;
+  }
+  c.lineWidth=L.w*DPR; c.lineCap='round'; c.stroke();
+
+  L.x=nx; L.y=ny; L.left-=1;
+  if(L.left<=0||L.x<-40||L.x>W+40||L.y<-40||L.y>H+40) spawn(L,cfg);
+}
+
+function loop(){
+  t+=0.0013*speed;
+  if(PR>0){ PR+=Math.max(W,H)*0.012; if(PR>Math.max(W,H)*0.95) PR=0; }
+
+  /* 停留计时 → 涡旋强度 */
+  if(pActive){
+    holdT += 16;
+  } else {
+    holdT *= 0.90;
+  }
+  const target = pActive ? Math.min(1, Math.max(0, (holdT-260)/700)) : 0;
+  HF += (target - HF) * (target>HF ? 0.06 : 0.05);
+  if(HF < 0.002) HF = 0;
+
+  for(const cfg of layers){
+    cfg.ctx.fillStyle=`rgba(9,7,14,${cfg===layers[0]?0.026:0.044})`;
+    cfg.ctx.fillRect(0,0,W,H);
+    for(const L of cfg.lines) stepLine(L,cfg);
+  }
+  requestAnimationFrame(loop);
+}
+
+init(); loop();
+addEventListener('resize', ()=>{ init(); drawTitle(); });
+
+/* ============================================================
+   搅动
+   ============================================================ */
+const sp=document.getElementById('splash');
+/* ---------- 搅动 / 长按成涡（Pointer Events，挂在 document 上） ---------- */
+let pressTimer = null;
+let pressStartX = 0, pressStartY = 0;
+let longPressed = false;
+
+function setPointer(cx, cy){
+  PX = cx*DPR; PY = cy*DPR;
+}
+
+function onDown(e){
+  if(e.target && e.target.closest && e.target.closest('#shot')) return;
+  const x = e.clientX, y = e.clientY;
+  pressStartX = x; pressStartY = y;
+  lastPX = x; lastPY = y;
+  setPointer(x, y);
+  pActive = true;
+  holdT = 0;
+  longPressed = false;
+
+  if(pressTimer) clearTimeout(pressTimer);
+  pressTimer = setTimeout(()=>{
+    longPressed = true;
+    holdT = 4000;          /* 直接给满，HF 会自己爬上去 */
+  }, 300);
+}
+
+function onMove(e){
+  const x = e.clientX, y = e.clientY;
+  const moved = Math.hypot(x - lastPX, y - lastPY);
+  if(moved > 10){
+    holdT = 0;
+    if(pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+  }
+  lastPX = x; lastPY = y;
+  setPointer(x, y);
+  PF = Math.min(1.15, PF + 0.26);
+  pActive = true;
+}
+
+function onUp(){
+  pActive = false;
+  holdT = 0;
+  if(pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+}
+
+document.addEventListener('pointerdown', onDown, {passive:true});
+document.addEventListener('pointermove', onMove, {passive:true});
+document.addEventListener('pointerup', onUp, {passive:true});
+document.addEventListener('pointercancel', onUp, {passive:true});
+
+/* 涟漪：按下时从该点扩散 */
+document.addEventListener('pointerdown', e=>{
+  if(e.target && e.target.closest && e.target.closest('#shot')) return;
+  PR = 4;
+}, {passive:true});
+
+setInterval(()=>{ if(PF>0) PF*=0.88; }, 60);
+
+/* 活数 */
+
+
+/*/* ============================================================
+   进对话
+   ============================================================ */
+const app=document.getElementById('app');
+const box=document.getElementById('box');
+const ta=document.getElementById('in');
+
+sp.addEventListener('click', e=>{
+  if(longPressed){ longPressed=false; return; }
+  speed=5.5;
+  sp.classList.add('gone');
+  setTimeout(()=> app.classList.add('on'), 260);
+  setTimeout(()=>{
+    sp.style.display='none';
+    if(!app.classList.contains('on')) app.classList.add('on');
+    document.querySelectorAll('#box .meta').forEach(m=>{ m.textContent='絮語 '+nowStr(); });
+    { const ts=document.getElementById('tSep'); if(ts){ ts.textContent=nowStr(); lastMin=ts.textContent; } }
+    setTimeout(()=> ta.focus(), 200);
+  }, 900);
+});
+
+/* ============================================================
+   对话
+   ============================================================ */
+function nowStr(){
+  const d=new Date();
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+let lastMin='';
+let msgNo=0;
+function addRow(role,text){
+  const t=nowStr();
+  const tSep=document.getElementById('tSep');
+  if(tSep && !lastMin){ tSep.textContent=t; lastMin=t; }
+  const typing=document.getElementById('typing');
+
+  const row=document.createElement('div');
+  row.className='row '+(role==='me'?'me':'ai');
+  const wrap=document.createElement('div');
+  wrap.className='msg';
+  msgNo++;
+  const meta=document.createElement('div');
+  meta.className='meta';
+  meta.textContent='№ '+String(msgNo).padStart(2,'0')+' · '+(role==='me'?'我':'絮語');
+  const b=document.createElement('div');
+  b.className='bub'; b.textContent=text;
+  wrap.appendChild(meta); wrap.appendChild(b);
+
+  const av=document.createElement('div');
+  av.className='av '+(role==='me'?'me':'ai');
+  av.innerHTML = (role==='me') ? userAvatarHTML() : AI_AVATAR;
+  if(role==='me') av.addEventListener('click', pickAvatar);
+
+  if(role==='me'){ row.appendChild(wrap); row.appendChild(av); }
+  else { row.appendChild(av); row.appendChild(wrap); }
+  box.insertBefore(row, typing);
+
+  const log=document.getElementById('log');
+  log.scrollTop=log.scrollHeight;
+}
+
+/* ============================================================
+   头像
+   ============================================================ */
+const AI_AVATAR = `
+<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="20" cy="20" r="18.6" fill="#100D17"/>
+  <circle cx="20" cy="20" r="18.1" fill="none" stroke="rgba(255,159,180,.42)" stroke-width="1"/>
+  <path d="M24.4 12.2 A9 9 0 1 0 24.4 27.8 A7.1 7.1 0 1 1 24.4 12.2 Z"
+        fill="rgba(255,200,218,.92)"/>
+  <circle cx="28.6" cy="13.4" r="1.15" fill="rgba(255,235,244,.75)"/>
+</svg>`;
+
+const USER_AVATAR = `
+<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="20" cy="20" r="18.6" fill="#100D17"/>
+  <circle cx="20" cy="20" r="18.1" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="1"/>
+  <circle cx="20" cy="20" r="8.4" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="1"/>
+  <circle cx="20" cy="20" r="3.0" fill="rgba(255,255,255,.62)"/>
+</svg>`;
+
+function userAvatarHTML(){
+  let saved = '';
+  try { saved = localStorage.getItem('wx_avatar') || ''; } catch(e){}
+  if(saved) return '<img src="'+saved+'" alt="">';
+  return USER_AVATAR;
+}
+
+function refreshUserAvatars(){
+  const html = userAvatarHTML();
+  document.querySelectorAll('.av.me').forEach(el=>{ el.innerHTML = html; });
+}
+
+/* 上传头像 */
+let fileInput = null;
+function pickAvatar(){
+  if(!fileInput){
+    fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.style.display = 'none';
+    document.body.appendChild(fileInput);
+    fileInput.addEventListener('change', ()=>{
+      const f = fileInput.files && fileInput.files[0];
+      if(!f) return;
+      const rd = new FileReader();
+      rd.onload = ()=>{
+        /* 缩到 200px 再存，免得爆 localStorage */
+        const im = new Image();
+        im.onload = ()=>{
+          const S2 = 200;
+          const c = document.createElement('canvas');
+          c.width = S2; c.height = S2;
+          const g2 = c.getContext('2d');
+          const k = Math.min(S2/im.width, S2/im.height);
+          const w = im.width*k, h = im.height*k;
+          g2.drawImage(im, (S2-w)/2, (S2-h)/2, w, h);
+          try { localStorage.setItem('wx_avatar', c.toDataURL('image/jpeg', 0.86)); } catch(e){}
+          refreshUserAvatars();
+        };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+      fileInput.value = '';
+    });
+  }
+  fileInput.click();
+}
+
+
+
+/* ============================================================
+   星图背景（真实星表 · 球极投影 · 银河）
+   数据：d3-celestial 的 stars.6 / constellations.lines / milkyway
+   ============================================================ */
+const SKY={ra:84,dec:2,stars:[[-0.5712,0.1521,3.73],[-0.5543,0.1815,5.14],[-0.5611,-0.1279,4.74],[-0.5578,0.0843,5.93],[-0.55,0.2116,4.14],[-0.5463,0.1438,5.76],[-0.5481,-0.2105,3.72],[-0.5327,-0.2428,5.56],[-0.5322,-0.0215,5.82],[-0.5319,-0.0249,4.29],[-0.5234,-0.1708,5.86],[-0.5216,-0.1376,5.97],[-0.5172,0.0244,5.55],[-0.5141,-0.1297,5.53],[-0.4872,0.3349,5.68],[-0.5,-0.2146,3.52],[-0.498,-0.2281,5.59],[-0.4966,-0.0543,5.24],[-0.4945,-0.0383,5.56],[-0.4886,0.0791,5.34],[-0.485,-0.2579,4.43],[-0.4859,0.093,5.91],[-0.4725,0.1729,5.08],[-0.4773,-0.0287,5.91],[-0.4593,0.0871,5.66],[-0.4584,-0.1317,5.48],[-0.4429,0.2862,5.97],[-0.4515,-0.0874,4.46],[-0.4433,-0.2561,5.99],[-0.4183,0.3811,5.62],[-0.4297,-0.2818,2.97],[-0.4301,-0.1334,5.85],[-0.4238,-0.2642,5.61],[-0.4152,0.1947,3.41],[-0.4079,0.2998,5.89],[-0.4184,-0.0616,5.28],[-0.4125,0.1488,5.67],[-0.4134,-0.0383,5.38],[-0.4089,0.0755,3.91],[-0.4065,0.0654,5.32],[-0.404,0.1156,5.45],[-0.4057,0.0179,5.36],[-0.3832,0.4085,5.46],[-0.4016,-0.2673,5.62],[-0.3852,0.3706,4.36],[-0.3825,0.369,5.9],[-0.3775,0.2818,5.89],[-0.3771,0.2093,5.94],[-0.3694,0.3232,5.51],[-0.3767,-0.3328,5.45],[-0.3775,-0.1591,5.44],[-0.375,-0.1936,5.7],[-0.3516,0.4505,5.39],[-0.3722,0.0661,5.71],[-0.3625,-0.4062,5.8],[-0.3708,-0.1575,4.04],[-0.3612,0.1054,5.29],[-0.3585,0.1333,4.84],[-0.3582,-0.2194,4.87],[-0.3551,0.1467,5.22],[-0.3552,-0.172,4.43],[-0.3517,0.1264,4.27],[-0.3331,0.3386,4.93],[-0.3464,-0.1505,5.95],[-0.333,-0.4112,6],[-0.327,0.3567,5.64],[-0.3231,0.3483,5.5],[-0.3215,0.3599,5.34],[-0.3276,0.2475,3.65],[-0.3283,0.2185,5.58],[-0.3102,0.4632,4.97],[-0.3245,0.2376,5.26],[-0.3227,-0.4092,5.38],[-0.3301,0.076,5.76],[-0.3309,-0.1705,5.85],[-0.3283,-0.0357,5.86],[-0.319,0.2189,5.72],[-0.3109,0.3416,5.91],[-0.3036,0.4303,5.38],[-0.3121,0.2815,3.77],[-0.3073,-0.4882,5.81],[-0.3107,0.2675,5.64],[-0.3057,0.3442,6],[-0.3183,-0.1011,5.17],[-0.3143,0.1354,5.1],[-0.3071,0.2795,4.8],[-0.3018,0.3084,5.97],[-0.2963,0.3678,4.21],[-0.2962,0.366,5.27],[-0.3006,0.2879,4.3],[-0.2917,0.3771,4.28],[-0.299,0.2459,4.48],[-0.2986,0.2295,4.69],[-0.2873,0.3802,5.53],[-0.2973,0.1663,5.87],[-0.2858,0.3547,5.72],[-0.2908,0.2296,5.9],[-0.2893,0.2589,4.96],[-0.2964,-0.0095,5.53],[-0.289,0.2516,3.84],[-0.2859,0.31,3.53],[-0.289,-0.3856,5.95],[-0.2887,0.25,3.4],[-0.2901,0.199,5.02],[-0.2913,-0.2683,5.61],[-0.2825,0.2455,5.58],[-0.2802,0.2554,4.78],[-0.2818,0.2109,5.4],[-0.2802,0.2463,5.47],[-0.2817,-0.035,4.91],[-0.2784,-0.0914,5.76],[-0.267,0.2305,4.65],[-0.2723,-0.1544,5.71],[-0.2705,0.0647,5.67],[-0.2707,-0.1811,5.2],[-0.2705,-0.1943,5.24],[-0.2489,0.4886,5.88],[-0.262,0.1464,4.25],[-0.2568,0.2601,0.87],[-0.262,-0.0939,3.93],[-0.2578,-0.0166,5.32],[-0.2563,-0.0783,5.22],[-0.2475,0.2511,5.78],[-0.2497,0.188,4.27],[-0.2508,-0.2899,3.86],[-0.2432,0.3352,5.85],[-0.2486,-0.2505,4.99],[-0.2478,0.1052,5.38],[-0.2433,0.2467,5.08],[-0.2427,0.2489,4.67],[-0.2457,-0.2908,5.46],[-0.2416,0.1821,5.45],[-0.2352,-0.4764,5.56],[-0.2377,-0.3873,4.32],[-0.2219,0.4803,5.73],[-0.2242,0.3757,4.27],[-0.229,-0.1905,5.98],[-0.2269,-0.1853,5.78],[-0.2224,-0.3684,5.53],[-0.2231,0.1629,5.39],[-0.2167,-0.4162,5.72],[-0.2213,-0.092,4.01],[-0.2159,0.1726,5.35],[-0.2106,0.2983,5.99],[-0.2084,-0.3364,5.49],[-0.2046,-0.3254,5.76],[-0.2074,-0.1348,5.77],[-0.1867,0.5311,5.57],[-0.1849,0.5527,5.84],[-0.201,0.0882,3.19],[-0.1975,-0.3231,5.03],[-0.197,0.1224,4.35],[-0.1953,0.0642,3.68],[-0.1889,0.2994,5.08],[-0.1865,0.2172,4.71],[-0.1759,0.4643,5.97],[-0.1886,-0.1308,4.36],[-0.1863,0.0096,5.33],[-0.1825,0.0083,3.71],[-0.1779,0.1668,5.18],[-0.1791,0.1023,5.33],[-0.1801,-0.0264,5.98],[-0.1779,0.1442,4.64],[-0.1759,-0.3321,5.71],[-0.1752,-0.3262,5.71],[-0.1719,0.2308,5.79],[-0.1702,0.2036,4.06],[-0.1732,-0.1257,5.5],[-0.1538,0.5619,2.69],[-0.1643,0.2684,5.51],[-0.1583,0.3909,5.79],[-0.1561,0.4109,5.79],[-0.1637,-0.0046,4.47],[-0.1592,-0.3251,5.65],[-0.1574,-0.2158,5.39],[-0.1565,-0.2562,4.78],[-0.1473,-0.3915,4.91],[-0.1509,-0.161,4.8],[-0.1493,-0.022,5.91],[-0.141,-0.506,5.01],[-0.1404,-0.4415,5.74],[-0.1453,-0.1087,5.86],[-0.1377,0.3473,4.62],[-0.1348,-0.4708,5.61],[-0.1342,0.2364,4.65],[-0.1281,-0.5033,5.71],[-0.1291,-0.4334,3.19],[-0.1278,-0.1165,5.12],[-0.1239,-0.255,5.97],[-0.1207,0.2939,4.91],[-0.1184,0.3257,5.28],[-0.123,-0.124,2.78],[-0.1219,0.1142,5.33],[-0.1174,0.3488,5.84],[-0.1154,0.3952,5.5],[-0.1205,-0.1871,5.8],[-0.1192,-0.113,5.11],[-0.117,-0.1887,4.25],[-0.1153,0.1376,5.43],[-0.1122,0.2394,4.81],[-0.1066,0.4639,5.93],[-0.1079,-0.0784,5.89],[-0.1068,-0.2434,5.6],[-0.1036,0.2472,5.18],[-0.1059,-0.0167,5.88],[-0.1028,-0.2437,4.45],[-0.1012,-0.141,5.9],[-0.0992,-0.3211,3.29],[-0.0986,-0.2627,4.36],[-0.099,0.0152,4.46],[-0.0935,-0.1788,0.18],[-0.0926,0.0554,5.5],[-0.0814,0.5499,5.01],[-0.0855,-0.517,5.06],[-0.0859,0.1638,5.52],[-0.077,0.5805,5.99],[-0.0802,-0.1548,3.59],[-0.0792,-0.2729,5.48],[-0.0701,0.5625,4.54],[-0.0734,-0.3554,5.96],[-0.0667,0.5695,5.38],[-0.0733,0.0105,5.34],[-0.0698,0.3549,4.96],[-0.0688,-0.5247,5.98],[-0.071,-0.2667,4.29],[-0.0694,-0.2514,5.29],[-0.0626,0.5734,5.05],[-0.0659,-0.4116,4.7],[-0.0595,0.4912,5.66],[-0.0632,-0.0422,5.68],[-0.0618,0.1125,5.78],[-0.0622,-0.0416,4.72],[-0.0596,-0.4763,5.06],[-0.0574,0.027,4.99],[-0.0553,-0.1824,5.99],[-0.054,-0.2799,5.25],[-0.0537,-0.0377,5.69],[-0.0525,-0.1717,4.13],[-0.0491,0.2703,5],[-0.0495,-0.3344,5.64],[-0.0503,-0.0768,3.35],[-0.0503,-0.0505,5.07],[-0.0453,0.5202,5.94],[-0.0491,-0.0026,4.89],[-0.0477,-0.2161,5.6],[-0.0472,0.076,1.64],[-0.0426,-0.3834,5.78],[-0.0393,0.4731,1.65],[-0.0359,0.5811,5.92],[-0.0399,0.0192,4.59],[-0.0355,0.5027,5.69],[-0.0374,0.2805,5.4],[-0.0349,0.3517,4.88],[-0.0326,0.5827,5.08],[-0.0351,0.2434,5.52],[-0.0338,0.2677,5.77],[-0.0329,-0.4026,2.81],[-0.0277,0.4097,5.47],[-0.0288,-0.0951,5.8],[-0.0274,-0.054,4.71],[-0.0265,-0.0037,5.77],[-0.0237,0.2343,5.93],[-0.0227,0.069,4.2],[-0.0207,-0.4045,5.53],[-0.0207,0.0226,5.46],[-0.0177,-0.1627,4.62],[-0.0174,-0.0401,2.25],[-0.016,0.2917,4.32],[-0.016,0.2644,5.5],[-0.0145,-0.0627,5.34],[-0.013,0.5395,4.71],[-0.014,-0.3495,2.58],[-0.0108,-0.0551,5.36],[-0.0104,0.2907,5.67],[-0.009,0.2156,5.6],[-0.0084,-0.0606,5.92],[-0.0075,0.0308,5.32],[-0.0051,0.1309,4.39],[-0.0043,-0.14,5.67],[-0.0042,-0.1399,4.78],[-0.0037,0.1387,3.39],[-0.0034,0.1441,5.6],[-0.0032,-0.1291,4.98],[-0.0032,-0.1292,5.13],[-0.0027,-0.1296,4.98],[-0.0027,-0.1195,4.58],[-0.0025,-0.1383,2.75],[-0.0023,0.3895,5.37],[-0.0015,-0.1198,5.24],[0.0009,-0.0559,1.69],[0.0026,-0.141,5.71],[0.0039,0.1274,4.09],[0.0045,0.264,5.53],[0.0046,0.158,5.97],[0.0047,0.442,5.83],[0.0069,0.3372,2.97],[0.0072,-0.5488,5.28],[0.0088,0.0968,5.87],[0.0115,-0.1499,5.96],[0.0105,0.5078,5.4],[0.012,-0.0803,3.77],[0.0126,-0.1611,4.77],[0.0139,0.037,4.5],[0.0133,0.4842,5.98],[0.0154,-0.0972,5.99],[0.0153,0.4233,5.18],[0.0208,-0.0688,1.74],[0.0212,-0.0546,4.95],[0.0222,-0.029,5.93],[0.0225,0.2551,4.84],[0.0263,-0.432,5.88],[0.0283,-0.0092,4.9],[0.0301,-0.1538,5.97],[0.0315,-0.3628,5.73],[0.0357,-0.4334,3.59],[0.0462,-0.0145,5.95],[0.0458,0.2426,6],[0.047,0.1316,5.78],[0.0472,-0.2959,3.55],[0.048,0.219,5.72],[0.0484,0.2765,5.47],[0.0502,0.2086,5.28],[0.0511,-0.2045,2.07],[0.0521,0.0779,5.26],[0.0549,-0.1065,5.97],[0.0537,0.3994,4.88],[0.0582,0.1867,4.89],[0.0587,-0.2899,5.49],[0.0586,-0.4432,5.87],[0.0607,0.1378,5.79],[0.0619,0.0424,5.96],[0.062,0.2159,5.54],[0.0633,0.0005,5.97],[0.0608,0.4617,5.6],[0.065,-0.4051,3.76],[0.067,-0.1666,5.36],[0.0702,-0.1935,5.95],[0.0701,0.2136,5.6],[0.0689,0.3149,5.96],[0.0717,-0.0024,4.76],[0.0705,0.4553,4.56],[0.0772,0.3223,4.39],[0.0812,-0.2419,5.62],[0.0818,-0.0179,5.99],[0.0797,0.3129,5.92],[0.0755,0.5313,5.9],[0.0832,0.0947,0.45],[0.0852,-0.1157,5.87],[0.0854,-0.4412,5.95],[0.0881,-0.2845,3.71],[0.0885,0.1316,5.97],[0.0897,0.167,5.89],[0.0902,0.4253,4.81],[0.0978,-0.0027,5.89],[0.0997,-0.0251,5.21],[0.0983,0.1898,5.7],[0.1004,-0.2028,5.04],[0.1051,-0.0887,4.53],[0.1123,-0.2212,4.92],[0.1141,0.1343,4.12],[0.1135,-0.5054,5.03],[0.1156,0.3126,5.14],[0.1174,0.3206,4.64],[0.1168,0.377,4.16],[0.1232,-0.1526,5.19],[0.1261,0.0602,5.67],[0.1263,0.0381,5.63],[0.1246,-0.3264,4.92],[0.1281,-0.2151,5.88],[0.1234,-0.571,5.79],[0.1301,-0.2987,4.67],[0.1288,-0.447,5.46],[0.1339,-0.1084,5.37],[0.1312,-0.4233,5.74],[0.1351,0.2251,4.42],[0.1354,-0.3751,5.28],[0.1394,-0.4347,5.49],[0.144,0.0091,5.7],[0.14,0.3583,5.93],[0.145,-0.2927,5.56],[0.1403,0.375,5.75],[0.1428,-0.4412,5.71],[0.1436,-0.5226,5.72],[0.147,0.399,5.83],[0.1566,-0.15,5.06],[0.1541,0.2156,4.45],[0.1518,0.3153,5.76],[0.1537,0.2498,4.95],[0.1437,0.5524,5.78],[0.1658,-0.1005,5.83],[0.1632,0.2818,5.86],[0.1689,-0.1151,5.83],[0.1641,0.3043,5.2],[0.1698,-0.1452,3.99],[0.1622,0.3648,3.31],[0.168,0.2096,5.91],[0.1668,-0.396,5.88],[0.1683,-0.3634,5.99],[0.1588,0.4932,4.32],[0.1681,0.2504,5.34],[0.1727,-0.1212,5.99],[0.1732,-0.0437,5.62],[0.1721,-0.2776,5],[0.1711,0.1866,5.44],[0.1727,-0.3298,5.97],[0.1743,0.1817,5.04],[0.178,0.1405,5.39],[0.18,0.0551,5.7],[0.1794,-0.3335,5.15],[0.1802,-0.3908,5.51],[0.1868,-0.2006,5.36],[0.1829,-0.4084,5.79],[0.1909,-0.1728,5.27],[0.1927,-0.0865,4.91],[0.1889,0.2244,5.67],[0.1974,-0.2432,5.48],[0.2008,0.1876,6],[0.2005,-0.3547,1.98],[0.1961,0.3663,2.87],[0.2086,0.0465,4.39],[0.2006,-0.4953,5.61],[0.2096,-0.2391,5.21],[0.216,-0.0512,5.88],[0.2221,-0.0611,5.87],[0.2245,-0.0292,5.19],[0.2247,-0.0393,5.55],[0.2247,0.0169,5.55],[0.2277,-0.1188,5.06],[0.2111,0.5148,5.75],[0.2264,-0.3466,5.76],[0.2312,-0.1592,3.76],[0.2233,0.3256,4.13],[0.2365,-0.2136,5.92],[0.2273,-0.5379,5.92],[0.2409,-0.2552,5.16],[0.2414,0.1705,5.22],[0.2443,-0.1794,5.43],[0.2361,-0.4566,4.34],[0.2462,0.0517,5.88],[0.2471,-0.1386,5.6],[0.248,0.0957,4.47],[0.2477,0.2174,5.57],[0.2529,-0.056,5.09],[0.2501,-0.4488,4.54],[0.2413,0.4705,5.26],[0.26,-0.0185,5.78],[0.2574,0.1432,5.93],[0.2593,-0.3696,5.71],[0.2659,-0.127,5.52],[0.2602,-0.3806,3.95],[0.2642,-0.2725,5.95],[0.2639,0.2584,1.93],[0.2662,-0.3621,4.42],[0.253,0.4894,5.76],[0.2748,-0.2878,4.82],[0.2754,0.1973,5.99],[0.2825,0.1422,4.66],[0.286,-0.0254,5.79],[0.2887,-0.1982,5.21],[0.2831,0.2819,5.2],[0.2967,0.036,5.88],[0.2813,0.4193,3.06],[0.2936,0.2024,4.49],[0.2792,0.4912,5.42],[0.299,-0.3355,-1.44],[0.2996,0.1967,3.35],[0.304,-0.3005,5.3],[0.3077,0.1195,5.92],[0.3093,-0.2155,5.66],[0.308,-0.2939,5.28],[0.3115,0.1097,4.77],[0.314,-0.1956,5.08],[0.3159,0.0091,4.48],[0.3184,-0.0576,5.75],[0.3169,-0.3074,5.39],[0.3227,-0.0747,5.75],[0.3167,0.2574,5.87],[0.3216,-0.3432,5.77],[0.3217,0.207,5.68],[0.3296,-0.0437,5.78],[0.318,0.3594,5.28],[0.3174,0.3935,5.68],[0.3357,0.1166,5.75],[0.3328,-0.3798,5.65],[0.3327,-0.402,4.82],[0.3306,-0.4764,3.89],[0.342,-0.2514,4.08],[0.3457,-0.0541,5.44],[0.3405,0.2035,4.73],[0.339,-0.4057,5.8],[0.3288,0.4276,5.74],[0.3418,-0.4009,4.66],[0.3393,-0.4534,5.29],[0.3493,-0.2884,5],[0.3471,-0.3438,4.36],[0.3508,0.1456,5.9],[0.3653,0.0312,5.96],[0.3625,0.2576,5.73],[0.3715,-0.186,5.95],[0.3793,-0.1373,5.22],[0.3722,0.2446,5.78],[0.3607,0.4086,5.2],[0.37,0.289,5.96],[0.3719,0.2692,5.86],[0.3839,-0.1104,4.99],[0.382,0.1319,5.96],[0.3822,0.1649,5.14],[0.3821,-0.3191,4.11],[0.3891,-0.1302,5.63],[0.3736,0.3414,4.01],[0.3757,0.3802,6],[0.3926,0.1332,5.78],[0.3984,-0.2396,5.41],[0.4035,0.1023,5.74],[0.3983,0.2571,5.47],[0.4074,-0.3315,6],[0.4171,-0.1107,4.91],[0.4225,-0.0389,5.44],[0.4116,-0.4194,5.84],[0.4247,-0.0423,4.15],[0.4037,0.4109,5.85],[0.4275,-0.2398,5.77],[0.4202,0.2628,5.07],[0.4352,-0.1047,5.8],[0.4335,-0.2159,5.9],[0.4351,0.0236,5.36],[0.43,0.1886,5.71],[0.4386,0.1129,5.78],[0.4398,-0.2278,5.95],[0.4381,-0.321,5.46],[0.4407,0.2714,3.58],[0.4583,0.0173,5.9],[0.4518,-0.337,5.7],[0.458,0.0982,5.91],[0.4409,0.3738,3.5],[0.4607,-0.2992,5.59],[0.4517,0.3457,5.09],[0.4713,-0.0297,5.99],[0.4726,-0.1434,5.83],[0.4755,-0.3348,5.18],[0.4776,0.183,5.37],[0.4802,-0.2887,5.79],[0.4831,0.1388,4.99],[0.4885,-0.1398,5.98],[0.4741,0.3443,5.94],[0.4908,0.1208,2.89],[0.4946,-0.2481,5.79],[0.4959,0.096,5.22],[0.4949,0.1328,4.33],[0.505,-0.0681,5.6],[0.5024,-0.2252,5.75],[0.5043,-0.1733,5.86],[0.4992,0.1906,4.55],[0.5013,0.2865,5.45],[0.516,-0.1985,5.9],[0.5174,0.0031,5.24],[0.5219,0.0288,5.59],[0.5114,0.2634,5.27],[0.5269,0.0305,5.83],[0.5362,0.0773,5.89],[0.542,-0.1095,5.14],[0.5493,0.0658,0.4],[0.561,0.0361,5.95]],lines:[[[-0.1538,0.5619],[-0.0393,0.4731],[0.0908,0.6363]],[[0.2005,-0.3547],[0.299,-0.3355],[0.3695,-0.4725],[0.3887,-0.5233],[0.3576,-0.5504],[0.3427,-0.5692],[0.1816,-0.5791]],[[0.299,-0.3355],[0.3471,-0.3438],[0.3821,-0.3191],[0.342,-0.2514],[0.3471,-0.3438]],[[0.5493,0.0658],[0.4908,0.1208]],[[0.1855,-0.6443],[0.0592,-0.6847],[0.0146,-0.6513],[-0.019,-0.6784]],[[-0.123,-0.124],[-0.2213,-0.092],[-0.262,-0.0939],[-0.3708,-0.1575],[-0.4297,-0.2818],[-0.485,-0.2579],[-0.5,-0.2146],[-0.5481,-0.2105]],[[-0.5288,-0.4436],[-0.4674,-0.4694],[-0.2476,-0.5926]],[[0.1622,0.3648],[0.1961,0.3663],[0.2813,0.4193],[0.3855,0.5265]],[[0.4985,0.4756],[0.4409,0.3738],[0.3736,0.3414],[0.2639,0.2584],[0.2996,0.1967]],[[0.4409,0.3738],[0.4407,0.2714]],[[0.1301,-0.2987],[0.0881,-0.2845],[0.0472,-0.2959],[-0.014,-0.3495],[-0.0992,-0.3211],[-0.1291,-0.4334],[-0.0329,-0.4026],[0.0357,-0.4334],[0.065,-0.4051]],[[-0.0986,-0.2627],[-0.0992,-0.3211],[-0.071,-0.2667]],[[0.5582,-0.2126],[0.6919,-0.0891],[0.4247,-0.0423],[0.2312,-0.1592],[0.1698,-0.1452]],[[0.4247,-0.0423],[0.3159,0.0091],[0.2086,0.0465],[0.248,0.0957],[0.2825,0.1422]],[[0.1351,0.2251],[0.0772,0.3223],[0.1174,0.3206],[0.1541,0.2156],[0.1141,0.1343],[0.0832,0.0947],[-0.0472,0.076],[-0.1779,0.1442]],[[-0.1637,-0.0046],[-0.1825,0.0083],[-0.1953,0.0642],[-0.201,0.0882],[-0.197,0.1224],[-0.1779,0.1442],[-0.1702,0.2036],[-0.1342,0.2364],[-0.1122,0.2394]],[[-0.0935,-0.1788],[-0.0503,-0.0768],[-0.0174,-0.0401],[-0.0472,0.076],[-0.0037,0.1387],[0.0832,0.0947],[0.0208,-0.0688],[0.0511,-0.2045]],[[0.0208,-0.0688],[0.0009,-0.0559],[-0.0174,-0.0401]],[[0.0069,0.3372],[-0.2568,0.2601],[-0.2887,0.25],[-0.3276,0.2475],[-0.3121,0.2815],[-0.2859,0.31],[-0.0393,0.4731]],[[-0.3276,0.2475],[-0.4152,0.1947],[-0.5712,0.1521],[-0.4089,0.0755]],[[-0.5712,0.1521],[-0.583,0.1393],[-0.5319,-0.0249]]],mw:[[[0.2151,0.5945],[0.2179,0.5896],[0.2231,0.5882],[0.2283,0.5869],[0.2326,0.5871],[0.2377,0.5858],[0.2429,0.5844],[0.2481,0.5831],[0.25,0.5798],[0.2551,0.5784],[0.2603,0.5771],[0.2622,0.5738],[0.2673,0.5725],[0.2692,0.5692],[0.2744,0.5679],[0.2762,0.5646],[0.2814,0.5632],[0.2831,0.56],[0.285,0.5567],[0.2868,0.5535],[0.292,0.5521],[0.2938,0.5489],[0.2956,0.5457],[0.2974,0.5424],[0.2992,0.5392],[0.3044,0.5378],[0.3062,0.5346],[0.308,0.5314],[0.3098,0.5282],[0.3116,0.5249],[0.3134,0.5217],[0.3152,0.5185],[0.317,0.5152],[0.3188,0.512],[0.3206,0.5088],[0.3224,0.5056],[0.3242,0.5024],[0.326,0.4992],[0.3278,0.496],[0.3296,0.4927],[0.3314,0.4895],[0.3332,0.4863],[0.335,0.4831],[0.3368,0.4799],[0.3386,0.4767],[0.3403,0.4735],[0.3454,0.4722],[0.3472,0.469],[0.349,0.4658],[0.3508,0.4626],[0.3559,0.4612],[0.3577,0.458],[0.3595,0.4548],[0.3646,0.4535],[0.3663,0.4503],[0.3714,0.4489],[0.3732,0.4457],[0.3783,0.4444],[0.3801,0.4412],[0.3852,0.4399],[0.3902,0.4385],[0.392,0.4353],[0.3971,0.434],[0.3988,0.4308],[0.4006,0.4276],[0.4057,0.4262],[0.4075,0.4231],[0.4092,0.4199],[0.411,0.4167],[0.4128,0.4135],[0.4129,0.4094],[0.413,0.4053],[0.4131,0.4012],[0.4132,0.3971],[0.4134,0.393],[0.4118,0.388],[0.4103,0.383],[0.4087,0.378],[0.4072,0.373],[0.4057,0.368],[0.4042,0.363],[0.4027,0.358],[0.4013,0.353],[0.3997,0.348],[0.3982,0.3431],[0.3967,0.3381],[0.3953,0.3331],[0.3938,0.3281],[0.3924,0.3231],[0.3891,0.3213],[0.3876,0.3163],[0.3861,0.3114],[0.3847,0.3064],[0.3832,0.3014],[0.3818,0.2965],[0.3803,0.2915],[0.3789,0.2866],[0.379,0.2825],[0.3792,0.2784],[0.3777,0.2735],[0.3778,0.2694],[0.378,0.2654],[0.3782,0.2613],[0.3784,0.2573],[0.3785,0.2532],[0.3786,0.2492],[0.3788,0.2451],[0.379,0.2411],[0.3791,0.2371],[0.3793,0.233],[0.3794,0.229],[0.3796,0.2249],[0.3797,0.2209],[0.38,0.2168],[0.3785,0.2119],[0.3787,0.2079],[0.3788,0.2038],[0.3774,0.1989],[0.3759,0.194],[0.3761,0.1899],[0.3763,0.1859],[0.3749,0.181],[0.375,0.177],[0.3751,0.1729],[0.3753,0.1689],[0.3754,0.1649],[0.3756,0.1608],[0.3806,0.1594],[0.3823,0.1563],[0.384,0.1531],[0.3857,0.15],[0.3875,0.1468],[0.3924,0.1454],[0.3942,0.1423],[0.3959,0.1391],[0.3977,0.136],[0.4026,0.1345],[0.4043,0.1314],[0.4061,0.1282],[0.4078,0.125],[0.4096,0.1219],[0.4113,0.1187],[0.4131,0.1156],[0.4148,0.1124],[0.4165,0.1092],[0.4215,0.1078],[0.4232,0.1047],[0.425,0.1015],[0.4267,0.0983],[0.4316,0.0969],[0.4333,0.0937],[0.4351,0.0905],[0.4401,0.0891],[0.4418,0.0859],[0.4436,0.0828],[0.4453,0.0796],[0.447,0.0764],[0.4519,0.075],[0.4537,0.0718],[0.4554,0.0686],[0.4572,0.0655],[0.459,0.0623],[0.4607,0.0591],[0.4624,0.0559],[0.4641,0.0527],[0.4659,0.0495],[0.4676,0.0463],[0.4677,0.0422],[0.4678,0.0381],[0.4696,0.035],[0.4697,0.0309],[0.4698,0.0268],[0.47,0.0227],[0.47,0.0186],[0.4702,0.0146],[0.4703,0.0105],[0.4704,0.0064],[0.4705,0.0023],[0.4706,-0.0018],[0.4707,-0.0058],[0.4724,-0.0091],[0.4726,-0.0131],[0.4727,-0.0172],[0.4753,-0.0221],[0.477,-0.0253],[0.4754,-0.0302],[0.4771,-0.0335],[0.4789,-0.0367],[0.4807,-0.0399],[0.4824,-0.0432],[0.4841,-0.0464],[0.4858,-0.0496],[0.4875,-0.0529],[0.4893,-0.0561],[0.4877,-0.0611],[0.4895,-0.0643],[0.4912,-0.0676],[0.4929,-0.0708],[0.4913,-0.0758],[0.4931,-0.079],[0.4948,-0.0823],[0.4965,-0.0856],[0.4982,-0.0888],[0.4999,-0.0921],[0.4983,-0.0971],[0.5001,-0.1003],[0.5019,-0.1036],[0.5035,-0.1069],[0.5019,-0.1119],[0.5037,-0.1151],[0.5054,-0.1184],[0.5071,-0.1217],[0.5088,-0.125],[0.5106,-0.1282],[0.5123,-0.1315],[0.514,-0.1348],[0.5157,-0.1381],[0.5174,-0.1414],[0.5208,-0.1438],[0.5242,-0.1463],[0.5268,-0.1512],[0.5285,-0.1545],[0.5302,-0.1578],[0.5319,-0.1611],[0.5336,-0.1645],[0.5354,-0.1678],[0.5371,-0.1711],[0.5388,-0.1744],[0.5405,-0.1777],[0.5423,-0.181],[0.5424,-0.1853],[0.5424,-0.1894],[0.5441,-0.1928],[0.5458,-0.1961],[0.5475,-0.1995],[0.5493,-0.2028],[0.551,-0.2061],[0.551,-0.2104],[0.551,-0.2146],[0.5528,-0.2179],[0.5545,-0.2213],[0.5563,-0.2247],[0.5563,-0.2289],[0.5563,-0.2331],[0.558,-0.2365],[0.5598,-0.2399],[0.5597,-0.2441],[0.5598,-0.2484],[0.5615,-0.2517],[0.5632,-0.2551],[0.5632,-0.2594],[0.5632,-0.2636],[0.5649,-0.2671],[0.5667,-0.2704],[0.5667,-0.2747],[0.5667,-0.279],[0.5684,-0.2824],[0.5702,-0.2858],[0.5718,-0.2892],[0.5736,-0.2927],[0.5787,-0.2944],[0.5805,-0.2978],[0.5822,-0.3012],[0.5839,-0.3047],[0.5891,-0.3064],[0.5908,-0.3098],[0.596,-0.3115],[0.5978,-0.315],[0.603,-0.3167],[0.6047,-0.3201],[0.6064,-0.3236],[0.6117,-0.3253],[0.6134,-0.3288],[0.6152,-0.3323],[0.6204,-0.334],[0.6222,-0.3375],[0.6239,-0.3409],[0.6292,-0.3427],[0.6309,-0.3462],[0.6327,-0.3496],[0.6345,-0.3532],[0.6362,-0.3567],[0.6415,-0.3584],[0.6433,-0.3619],[0.6451,-0.3654],[0.6504,-0.3671],[0.6521,-0.3707],[0.6575,-0.3724],[0.6593,-0.3759],[0.6646,-0.3777],[0.6665,-0.3812],[0.6718,-0.383],[0.6736,-0.3865],[0.679,-0.3882],[0.6843,-0.3899],[0.6861,-0.3935],[0.6916,-0.3952],[0.697,-0.397],[0.6988,-0.4005],[0.7043,-0.4023],[0.7061,-0.4058],[0.7079,-0.4094],[0.7133,-0.4111],[0.7152,-0.4147],[0.718,-0.4201],[0.7217,-0.4228],[0.7253,-0.4255],[0.729,-0.4281],[0.7326,-0.4308],[0.7345,-0.4344],[0.7364,-0.438],[0.7382,-0.4417],[0.7401,-0.4453],[0.742,-0.4489],[0.7457,-0.4516],[0.7494,-0.4543],[0.7512,-0.458],[0.7531,-0.4616],[0.7568,-0.4643],[0.7606,-0.467],[0.7625,-0.4707],[0.7644,-0.4744],[0.7662,-0.478],[0.7682,-0.4817],[0.77,-0.4854],[0.772,-0.4891],[0.7738,-0.4928],[0.7757,-0.4965],[0.7795,-0.4992],[0.7833,-0.502],[0.7853,-0.5057],[0.7871,-0.5095],[0.789,-0.5132],[0.7909,-0.5169],[0.7929,-0.5206],[0.7948,-0.5244],[0.7967,-0.5281],[0.7986,-0.5319],[0.8006,-0.5357],[0.8025,-0.5394],[0.8044,-0.5432],[0.8063,-0.547],[0.8082,-0.5508],[0.8102,-0.5546],[0.8121,-0.5583],[0.8141,-0.5622],[0.8161,-0.566],[0.8179,-0.5698],[0.8199,-0.5736],[0.818,-0.5794],[0.8199,-0.5832],[0.8219,-0.5871],[0.8238,-0.591],[0.8258,-0.5948],[0.8277,-0.5987],[0.8257,-0.6045],[0.8277,-0.6084],[0.8296,-0.6123],[0.8277,-0.6182],[0.8296,-0.6221],[0.8315,-0.6259],[0.8295,-0.6318],[0.8315,-0.6358],[0.8295,-0.6417],[0.8314,-0.6456],[0.8293,-0.6515],[0.8314,-0.6555],[0.8293,-0.6614],[0.8312,-0.6654],[0.8291,-0.6713],[0.827,-0.6773],[0.8289,-0.6813],[0.8268,-0.6873],[0.8288,-0.6913],[0.8266,-0.6972],[0.8286,-0.7013],[0.8264,-0.7073],[0.8284,-0.7113],[0.8262,-0.7173],[0.8282,-0.7214],[0.826,-0.7274],[0.8279,-0.7315],[0.8257,-0.7375],[0.8276,-0.7416],[0.8253,-0.7476],[0.8273,-0.7518],[0.8251,-0.7578],[0.8269,-0.7619],[0.8247,-0.768],[0.8266,-0.7722]],[[-0.5526,0.9856],[-0.5513,0.9807],[-0.5482,0.9773],[-0.5452,0.9739],[-0.5421,0.9706],[-0.5408,0.9657],[-0.5394,0.9608],[-0.5364,0.9575],[-0.5334,0.9541],[-0.5321,0.9493],[-0.5308,0.9445],[-0.5278,0.9412],[-0.5248,0.9378],[-0.5219,0.9345],[-0.5189,0.9312],[-0.5159,0.9279],[-0.513,0.9246],[-0.5101,0.9213],[-0.5038,0.921],[-0.4975,0.9206],[-0.4927,0.9219],[-0.4894,0.9248],[-0.489,0.9311],[-0.4856,0.934],[-0.4851,0.9403],[-0.4818,0.9432],[-0.4812,0.9495],[-0.4779,0.9524],[-0.4744,0.9553],[-0.471,0.9582],[-0.4676,0.9611],[-0.4642,0.964],[-0.4593,0.9652],[-0.453,0.9647],[-0.4467,0.9641],[-0.4439,0.9607],[-0.441,0.9573],[-0.4382,0.9539],[-0.4354,0.9505],[-0.4326,0.9471],[-0.4263,0.9465],[-0.4235,0.9431],[-0.4207,0.9397],[-0.418,0.9363],[-0.4152,0.9329],[-0.4124,0.9295],[-0.4096,0.9261],[-0.4069,0.9227],[-0.4058,0.9179],[-0.4048,0.9132],[-0.4037,0.9084],[-0.4026,0.9037],[-0.4016,0.899],[-0.4006,0.8943],[-0.3995,0.8896],[-0.3985,0.8849],[-0.3958,0.8816],[-0.3931,0.8782],[-0.3921,0.8736],[-0.391,0.8689],[-0.3883,0.8656],[-0.3856,0.8623],[-0.383,0.859],[-0.3803,0.8557],[-0.3794,0.8511],[-0.3783,0.8465],[-0.3757,0.8432],[-0.373,0.8399],[-0.3704,0.8366],[-0.3678,0.8334],[-0.3651,0.8301],[-0.3626,0.8268],[-0.3567,0.8262],[-0.3521,0.8272],[-0.3488,0.8298],[-0.3481,0.8357],[-0.3448,0.8382],[-0.3457,0.8428],[-0.3466,0.8474],[-0.3459,0.8534],[-0.3452,0.8593],[-0.3445,0.8653],[-0.3438,0.8712],[-0.343,0.8772],[-0.3423,0.8832],[-0.3389,0.8858],[-0.3355,0.8884],[-0.3347,0.8944],[-0.3313,0.897],[-0.3279,0.8996],[-0.3245,0.9023],[-0.3198,0.9032],[-0.3151,0.904],[-0.3117,0.9066],[-0.3082,0.9092],[-0.3048,0.9118],[-0.3014,0.9144],[-0.2979,0.9169],[-0.2945,0.9195],[-0.291,0.9221],[-0.2875,0.9246],[-0.2841,0.9272],[-0.2806,0.9298],[-0.2771,0.9323],[-0.2736,0.9349],[-0.2701,0.9374],[-0.2666,0.9399],[-0.2619,0.9407],[-0.2558,0.9397],[-0.2498,0.9387],[-0.2438,0.9377],[-0.2413,0.9342],[-0.2388,0.9307],[-0.2363,0.9272],[-0.2338,0.9237],[-0.2331,0.919],[-0.2341,0.913],[-0.2351,0.9071],[-0.2386,0.9046],[-0.2421,0.9021],[-0.2431,0.8962],[-0.2465,0.8937],[-0.2475,0.8878],[-0.2509,0.8853],[-0.2518,0.8794],[-0.2552,0.877],[-0.2587,0.8745],[-0.2621,0.872],[-0.2654,0.8695],[-0.2688,0.867],[-0.2697,0.8611],[-0.2706,0.8553],[-0.2698,0.8506],[-0.2674,0.8473],[-0.2648,0.8439],[-0.2624,0.8406],[-0.2599,0.8372],[-0.2575,0.8339],[-0.255,0.8305],[-0.2492,0.8296],[-0.2467,0.8263],[-0.2443,0.8229],[-0.2419,0.8196],[-0.2361,0.8187],[-0.2337,0.8153],[-0.2279,0.8144],[-0.2222,0.8135],[-0.2165,0.8126],[-0.2141,0.8092],[-0.2084,0.8083],[-0.2026,0.8073],[-0.197,0.8063],[-0.1912,0.8053],[-0.1856,0.8043],[-0.1832,0.801],[-0.1809,0.7976],[-0.1752,0.7966],[-0.1695,0.7956],[-0.1639,0.7946],[-0.1582,0.7935],[-0.1526,0.7925],[-0.1469,0.7914],[-0.1425,0.792],[-0.138,0.7926],[-0.1335,0.7932],[-0.129,0.7938],[-0.1245,0.7944],[-0.12,0.795],[-0.1155,0.7955],[-0.1121,0.7978],[-0.1087,0.8],[-0.1053,0.8023],[-0.1019,0.8045],[-0.0975,0.8051],[-0.093,0.8056],[-0.0895,0.8078],[-0.085,0.8083],[-0.0794,0.8072],[-0.0738,0.806],[-0.0682,0.8048],[-0.0626,0.8036],[-0.0604,0.8002],[-0.0548,0.799],[-0.0492,0.7978],[-0.0437,0.7965],[-0.0415,0.7931],[-0.0359,0.7919],[-0.0338,0.7885],[-0.0317,0.7851],[-0.0295,0.7817],[-0.0274,0.7784],[-0.0252,0.775],[-0.0231,0.7716],[-0.0176,0.7704],[-0.0155,0.767],[-0.0134,0.7636],[-0.0079,0.7624],[-0.0058,0.759],[-0.0003,0.7578],[0.0018,0.7544],[0.0039,0.751],[0.0094,0.7498],[0.0115,0.7464],[0.0135,0.7431],[0.019,0.7418],[0.0211,0.7384],[0.0231,0.7351],[0.0252,0.7318],[0.0306,0.7305],[0.0327,0.7271],[0.0347,0.7238],[0.0368,0.7205],[0.0388,0.7171],[0.0409,0.7138],[0.0429,0.7105],[0.0449,0.7071],[0.047,0.7038],[0.0524,0.7025],[0.0544,0.6992],[0.0564,0.6959],[0.0585,0.6926],[0.0638,0.6913],[0.0658,0.688],[0.0712,0.6867],[0.0731,0.6834],[0.0784,0.6821],[0.0804,0.6788],[0.0824,0.6755],[0.0844,0.6722],[0.0898,0.6709],[0.0917,0.6676],[0.0937,0.6643],[0.0957,0.661],[0.101,0.6597],[0.103,0.6564],[0.105,0.6531],[0.1069,0.6498],[0.1089,0.6465],[0.1108,0.6433],[0.1161,0.642],[0.1204,0.6423],[0.1247,0.6426],[0.13,0.6413],[0.1352,0.64],[0.1405,0.6387],[0.1458,0.6373],[0.1477,0.6341],[0.1496,0.6308],[0.1515,0.6275],[0.1535,0.6242],[0.1587,0.6229],[0.1606,0.6196],[0.1658,0.6183],[0.1677,0.615],[0.1729,0.6137],[0.1782,0.6123],[0.1834,0.611],[0.1886,0.6096],[0.1939,0.6083],[0.1991,0.607],[0.2043,0.6056],[0.2061,0.6024],[0.2133,0.5977],[0.216,0.5928]],[[-0.0477,0.4337],[-0.0497,0.4368],[-0.0532,0.4388],[-0.0568,0.4409],[-0.0587,0.4439],[-0.0607,0.447],[-0.0628,0.45],[-0.0648,0.4531],[-0.0668,0.4562],[-0.0688,0.4592],[-0.0708,0.4623],[-0.0729,0.4653],[-0.0749,0.4684],[-0.0769,0.4714],[-0.079,0.4745],[-0.081,0.4776],[-0.08,0.4827],[-0.082,0.4858],[-0.0841,0.4888],[-0.0861,0.4919],[-0.0881,0.495],[-0.0871,0.5001],[-0.0892,0.5032],[-0.0882,0.5084],[-0.0902,0.5114],[-0.0892,0.5166],[-0.0913,0.5197],[-0.0934,0.5228],[-0.0924,0.528],[-0.0944,0.5311],[-0.0965,0.5342],[-0.0986,0.5373],[-0.1007,0.5404],[-0.1028,0.5435],[-0.1018,0.5487],[-0.1039,0.5518],[-0.106,0.5549],[-0.1081,0.558],[-0.1103,0.5612],[-0.1124,0.5643],[-0.1145,0.5674],[-0.1166,0.5705],[-0.1188,0.5736],[-0.1209,0.5767],[-0.1199,0.582],[-0.1221,0.5851],[-0.1242,0.5883],[-0.1264,0.5914],[-0.1285,0.5945],[-0.1307,0.5977],[-0.1328,0.6008],[-0.135,0.604],[-0.1372,0.6071],[-0.1393,0.6102],[-0.1415,0.6134],[-0.1437,0.6165],[-0.1459,0.6197],[-0.1481,0.6228],[-0.1502,0.626],[-0.1524,0.6291],[-0.1515,0.6345],[-0.1537,0.6377],[-0.1528,0.6431],[-0.155,0.6462],[-0.154,0.6516],[-0.1562,0.6548],[-0.1601,0.6569],[-0.1639,0.659],[-0.1677,0.661],[-0.1715,0.6631],[-0.1754,0.6651],[-0.1792,0.6672],[-0.1831,0.6692],[-0.1869,0.6713],[-0.1892,0.6745],[-0.1931,0.6765],[-0.1969,0.6785],[-0.1993,0.6817],[-0.2031,0.6838],[-0.207,0.6858],[-0.2109,0.6878],[-0.2148,0.6899],[-0.2187,0.6919],[-0.2227,0.6939],[-0.225,0.6971],[-0.2289,0.6991],[-0.2328,0.7011],[-0.2352,0.7043],[-0.2376,0.7075],[-0.2399,0.7107],[-0.2438,0.7127],[-0.2478,0.7147],[-0.2518,0.7167],[-0.2574,0.7175],[-0.263,0.7183],[-0.2685,0.7191],[-0.2742,0.7198],[-0.2798,0.7206],[-0.2854,0.7213],[-0.2886,0.7189],[-0.2942,0.7196],[-0.2998,0.7203],[-0.3054,0.721],[-0.311,0.7217],[-0.3167,0.7224],[-0.3199,0.7199],[-0.3255,0.7206],[-0.3287,0.7181],[-0.3343,0.7187],[-0.34,0.7193],[-0.3456,0.7199],[-0.3513,0.7205],[-0.3569,0.7211],[-0.3611,0.7229],[-0.3652,0.7248],[-0.3692,0.7266],[-0.3718,0.7297],[-0.3744,0.7328],[-0.377,0.7359],[-0.3795,0.7391],[-0.3821,0.7422],[-0.3814,0.7479],[-0.384,0.751],[-0.3866,0.7542],[-0.386,0.7599],[-0.3886,0.7631],[-0.3912,0.7663],[-0.3938,0.7694],[-0.3964,0.7725],[-0.399,0.7757],[-0.4017,0.7789],[-0.4059,0.7807],[-0.4101,0.7825],[-0.4144,0.7843],[-0.4202,0.7848],[-0.4261,0.7852],[-0.432,0.7857],[-0.4363,0.7875],[-0.4405,0.7892],[-0.4464,0.7896],[-0.4523,0.79],[-0.4582,0.7904],[-0.4626,0.7921],[-0.4669,0.7938],[-0.4712,0.7956],[-0.4739,0.7987],[-0.4767,0.8018],[-0.4795,0.8049],[-0.4838,0.8066],[-0.4882,0.8084],[-0.491,0.8115],[-0.4954,0.8132],[-0.4998,0.8149],[-0.5042,0.8166],[-0.5086,0.8182],[-0.5115,0.8214],[-0.5143,0.8245],[-0.5172,0.8276],[-0.52,0.8307],[-0.5229,0.8339],[-0.5257,0.837],[-0.5287,0.8402],[-0.5316,0.8433],[-0.5344,0.8464],[-0.5374,0.8496],[-0.5403,0.8527],[-0.5432,0.8559],[-0.5461,0.859],[-0.549,0.8622],[-0.552,0.8653],[-0.555,0.8685],[-0.5579,0.8717],[-0.5609,0.8748],[-0.5655,0.8765],[-0.5701,0.8781],[-0.5731,0.8813],[-0.5761,0.8844],[-0.5791,0.8876],[-0.5821,0.8908],[-0.5852,0.8939],[-0.5882,0.8971],[-0.5913,0.9003],[-0.5944,0.9035],[-0.5974,0.9067],[-0.6005,0.9098],[-0.6036,0.913],[-0.6067,0.9162],[-0.6098,0.9194],[-0.6129,0.9226],[-0.616,0.9258],[-0.6191,0.929],[-0.6223,0.9322],[-0.6254,0.9354],[-0.6286,0.9386]],[[0.4715,-1.0273],[0.4704,-1.023],[0.4694,-1.0186],[0.4683,-1.0143],[0.4672,-1.0099],[0.4683,-1.005],[0.4694,-1.0001],[0.4683,-0.9958],[0.4672,-0.9915],[0.4662,-0.9871],[0.465,-0.9828],[0.4639,-0.9786],[0.4628,-0.9743],[0.4617,-0.97],[0.4606,-0.9657],[0.4595,-0.9615],[0.4605,-0.9567],[0.4615,-0.9518],[0.4626,-0.9471],[0.4636,-0.9423],[0.4646,-0.9374],[0.4677,-0.932],[0.4687,-0.9273],[0.4696,-0.9225],[0.4706,-0.9177],[0.4715,-0.9129],[0.4725,-0.9081],[0.4734,-0.9033],[0.4764,-0.898],[0.4794,-0.8926],[0.4824,-0.8872],[0.4853,-0.8818],[0.4883,-0.8764],[0.4912,-0.871],[0.492,-0.8662],[0.4928,-0.8615],[0.4936,-0.8567],[0.4923,-0.8526],[0.4931,-0.8479],[0.4939,-0.8432],[0.4926,-0.8391],[0.4913,-0.835],[0.49,-0.831],[0.4887,-0.8269],[0.4874,-0.8229],[0.4861,-0.8188],[0.4849,-0.8148],[0.4836,-0.8108],[0.4822,-0.8068],[0.4769,-0.8041],[0.4756,-0.8001],[0.4743,-0.7961],[0.473,-0.7921],[0.4717,-0.7881],[0.4704,-0.7842],[0.469,-0.7802],[0.4677,-0.7762],[0.4685,-0.7716],[0.4711,-0.7663],[0.4738,-0.7611],[0.4764,-0.7558],[0.4791,-0.7505],[0.4829,-0.7492],[0.4869,-0.7478],[0.4909,-0.7464],[0.4941,-0.7431],[0.4928,-0.7392],[0.4914,-0.7353],[0.49,-0.7314],[0.4867,-0.7281],[0.4853,-0.7243],[0.482,-0.7211],[0.4806,-0.7172],[0.4793,-0.7133],[0.4759,-0.7101],[0.4726,-0.707],[0.4693,-0.7038],[0.466,-0.7007],[0.4626,-0.6975],[0.4613,-0.6937],[0.46,-0.6899],[0.4586,-0.6861],[0.4572,-0.6823],[0.4559,-0.6785],[0.4525,-0.6754],[0.4493,-0.6723],[0.4441,-0.6698],[0.4389,-0.6674],[0.4356,-0.6644],[0.4324,-0.6613],[0.4291,-0.6582],[0.4259,-0.6552],[0.4245,-0.6514],[0.4213,-0.6484],[0.4162,-0.646],[0.4149,-0.6423],[0.4116,-0.6392],[0.4103,-0.6355],[0.4089,-0.6318],[0.4076,-0.6281],[0.4081,-0.6238],[0.4086,-0.6194],[0.4072,-0.6157],[0.4077,-0.6113],[0.4064,-0.6077],[0.4069,-0.6033],[0.4074,-0.599],[0.406,-0.5953],[0.4064,-0.591],[0.4051,-0.5873],[0.4056,-0.583],[0.4042,-0.5794],[0.4027,-0.5757],[0.4014,-0.5721],[0.4,-0.5685],[0.4004,-0.5642],[0.399,-0.5606],[0.3977,-0.557],[0.3999,-0.5519],[0.3985,-0.5484],[0.3971,-0.5448],[0.3957,-0.5412],[0.3943,-0.5376],[0.3929,-0.534],[0.3915,-0.5305],[0.3872,-0.5301],[0.3822,-0.528],[0.379,-0.5251],[0.3758,-0.5223],[0.3726,-0.5194],[0.3694,-0.5166],[0.3645,-0.5145],[0.3612,-0.5117],[0.3581,-0.5089],[0.3539,-0.5085],[0.3489,-0.5064],[0.344,-0.5043],[0.339,-0.5022],[0.3359,-0.4994],[0.331,-0.4973],[0.3261,-0.4952],[0.3229,-0.4924],[0.3198,-0.4897],[0.3185,-0.4862],[0.3171,-0.4827],[0.3157,-0.4793],[0.3143,-0.4758],[0.313,-0.4724],[0.3116,-0.469],[0.3119,-0.4648],[0.3106,-0.4614],[0.311,-0.4573],[0.3113,-0.4531],[0.3116,-0.449],[0.3137,-0.4442],[0.314,-0.44],[0.3168,-0.4369],[0.3171,-0.4328],[0.3174,-0.4287],[0.3177,-0.4245],[0.318,-0.4204],[0.3201,-0.4156],[0.3204,-0.4115],[0.3224,-0.4066],[0.3227,-0.4025],[0.323,-0.3984],[0.3232,-0.3943],[0.3252,-0.3894],[0.3254,-0.3853],[0.3257,-0.3812],[0.3276,-0.3764],[0.3278,-0.3723],[0.3281,-0.3682],[0.3283,-0.3641],[0.3285,-0.36],[0.3287,-0.3559],[0.3307,-0.351],[0.3308,-0.3469],[0.331,-0.3428],[0.3312,-0.3387],[0.3314,-0.3346],[0.3333,-0.3298],[0.3317,-0.3264],[0.3319,-0.3224],[0.3321,-0.3183],[0.3322,-0.3142],[0.3324,-0.3101],[0.3326,-0.306],[0.3311,-0.3027],[0.3296,-0.2994],[0.3281,-0.2961],[0.3265,-0.2928],[0.325,-0.2895],[0.3235,-0.2862],[0.3219,-0.2829],[0.3204,-0.2796],[0.3189,-0.2763],[0.3174,-0.273],[0.3175,-0.269],[0.3176,-0.2649],[0.316,-0.2616],[0.3145,-0.2584],[0.313,-0.2551],[0.3114,-0.2518],[0.3099,-0.2485],[0.3084,-0.2453],[0.3068,-0.242],[0.3021,-0.2403],[0.3005,-0.2371],[0.299,-0.2338],[0.2974,-0.2306],[0.2959,-0.2273],[0.2943,-0.2241],[0.2895,-0.2224],[0.288,-0.2192],[0.2864,-0.2159],[0.2849,-0.2127],[0.2801,-0.211],[0.2785,-0.2078],[0.277,-0.2046],[0.2754,-0.2014],[0.2739,-0.1982],[0.2691,-0.1965],[0.2676,-0.1933],[0.2628,-0.1917],[0.2612,-0.1885],[0.2565,-0.1869],[0.2517,-0.1852],[0.2469,-0.1836],[0.2454,-0.1804],[0.2406,-0.1788],[0.2391,-0.1756],[0.2343,-0.174],[0.2327,-0.1708],[0.2311,-0.1677],[0.2265,-0.1661],[0.2249,-0.1629],[0.2201,-0.1613],[0.2186,-0.1582],[0.217,-0.155],[0.2123,-0.1534],[0.2107,-0.1503],[0.206,-0.1487],[0.2013,-0.1472],[0.1965,-0.1456],[0.1949,-0.1425],[0.1903,-0.1409],[0.1887,-0.1378],[0.184,-0.1362],[0.1824,-0.1331],[0.1777,-0.1316],[0.1761,-0.1285],[0.1714,-0.1269],[0.1698,-0.1238],[0.1683,-0.1207],[0.1636,-0.1192],[0.162,-0.1161],[0.1573,-0.1146],[0.1557,-0.1115],[0.1542,-0.1084],[0.1526,-0.1054],[0.151,-0.1023],[0.151,-0.0984],[0.151,-0.0945],[0.151,-0.0906],[0.1525,-0.0859],[0.1525,-0.082],[0.1525,-0.0781],[0.154,-0.0734],[0.1555,-0.0688],[0.1571,-0.0641],[0.1585,-0.0593],[0.1601,-0.0546],[0.1616,-0.0499],[0.1647,-0.0483],[0.1662,-0.0436],[0.1693,-0.0419],[0.1724,-0.0403],[0.1739,-0.0356],[0.177,-0.0339],[0.1801,-0.0323],[0.1816,-0.0276],[0.1847,-0.0259],[0.1862,-0.0212],[0.1876,-0.0164],[0.1876,-0.0125],[0.1875,-0.0086],[0.1874,-0.0047],[0.1857,-0.0016],[0.184,0.0015],[0.1793,0.0029],[0.1776,0.006],[0.176,0.0091],[0.1744,0.0122],[0.1726,0.0152],[0.171,0.0183],[0.1693,0.0214],[0.1677,0.0245],[0.166,0.0275],[0.1643,0.0306],[0.1626,0.0337],[0.1579,0.0351],[0.1562,0.0381],[0.1545,0.0412],[0.1529,0.0443],[0.1482,0.0456],[0.1464,0.0487],[0.1447,0.0517],[0.14,0.0531],[0.1383,0.0562],[0.1358,0.0607],[0.1326,0.0629],[0.1293,0.0651],[0.1276,0.0682],[0.1244,0.0703],[0.1212,0.0725],[0.118,0.0747],[0.1147,0.0769],[0.113,0.0799],[0.1113,0.083],[0.1081,0.0852],[0.1049,0.0873],[0.1031,0.0903],[0.0999,0.0925],[0.0967,0.0947],[0.0949,0.0977],[0.0933,0.1007],[0.09,0.1029],[0.0868,0.105],[0.085,0.108],[0.0818,0.1102],[0.0786,0.1123],[0.0753,0.1145],[0.072,0.1166],[0.0688,0.1187],[0.0656,0.1209],[0.0623,0.123],[0.0591,0.1251],[0.0573,0.1281],[0.054,0.1302],[0.0508,0.1323],[0.0491,0.1353],[0.0473,0.1383],[0.0455,0.1413],[0.0422,0.1434],[0.039,0.1455],[0.0372,0.1485],[0.0355,0.1515],[0.0322,0.1536],[0.029,0.1557],[0.0257,0.1578],[0.0224,0.1599],[0.0206,0.1628],[0.0173,0.1649],[0.0141,0.167],[0.0123,0.17],[0.0105,0.1729],[0.0087,0.1759],[0.0054,0.178],[0.0021,0.18],[0.0003,0.183],[-0.003,0.1851],[-0.0063,0.1871],[-0.0081,0.1901],[-0.0099,0.193],[-0.0117,0.196],[-0.015,0.1981],[-0.0183,0.2001],[-0.0201,0.2031],[-0.0219,0.206],[-0.0253,0.208],[-0.0286,0.2101],[-0.0319,0.2121],[-0.0352,0.2141],[-0.0371,0.2171],[-0.0404,0.2191],[-0.0437,0.2211],[-0.0456,0.224],[-0.0474,0.227],[-0.0507,0.229],[-0.0541,0.231],[-0.056,0.2339],[-0.0578,0.2369],[-0.0597,0.2398],[-0.0615,0.2428],[-0.0634,0.2457],[-0.0653,0.2486],[-0.0671,0.2516],[-0.069,0.2545],[-0.0679,0.2594],[-0.0667,0.2642],[-0.0656,0.2691],[-0.0645,0.2739],[-0.0634,0.2788],[-0.0614,0.2822],[-0.0593,0.2856],[-0.0573,0.289],[-0.0552,0.2924],[-0.0531,0.2958],[-0.0501,0.2977],[-0.0481,0.3012],[-0.046,0.3046],[-0.043,0.3065],[-0.04,0.3084],[-0.037,0.3103],[-0.0339,0.3123],[-0.0319,0.3157],[-0.0298,0.3191],[-0.0277,0.3225],[-0.0257,0.3259],[-0.0235,0.3293],[-0.0215,0.3328],[-0.0194,0.3362],[-0.0174,0.3396],[-0.0143,0.3415],[-0.0113,0.3435],[-0.0092,0.3469],[-0.0071,0.3503],[-0.005,0.3538],[-0.0039,0.3587],[-0.0043,0.3627],[-0.0047,0.3667],[-0.0096,0.3678],[-0.0116,0.3709],[-0.0135,0.3739],[-0.0154,0.3769],[-0.0174,0.38],[-0.0193,0.383],[-0.0212,0.3861],[-0.0232,0.3891],[-0.0251,0.3922],[-0.0271,0.3952],[-0.029,0.3982],[-0.031,0.4013],[-0.033,0.4043],[-0.0349,0.4073],[-0.0369,0.4104],[-0.0389,0.4134],[-0.0408,0.4165],[-0.0428,0.4195],[-0.0448,0.4226],[-0.0437,0.4276],[-0.0457,0.4307]],[[0.4703,-0.4014],[0.4688,-0.3979],[0.4672,-0.3944],[0.4629,-0.3943],[0.4587,-0.3941],[0.4552,-0.3956],[0.4509,-0.3955],[0.4467,-0.3953],[0.4432,-0.3969],[0.4413,-0.4019],[0.4429,-0.4053],[0.4444,-0.4088],[0.4442,-0.4131],[0.4458,-0.4166],[0.4455,-0.4208],[0.447,-0.4243],[0.4469,-0.4286],[0.4484,-0.4321],[0.45,-0.4356],[0.4532,-0.4383],[0.4565,-0.4411],[0.4608,-0.4413],[0.4643,-0.4397],[0.4679,-0.4382],[0.4706,-0.4348],[0.4733,-0.4315],[0.4761,-0.4282],[0.4796,-0.4266],[0.4823,-0.4233],[0.4825,-0.419],[0.4852,-0.4157],[0.4895,-0.4158],[0.493,-0.4143],[0.4973,-0.4144],[0.5016,-0.4146],[0.5059,-0.4147],[0.5093,-0.4175],[0.5127,-0.4202],[0.5143,-0.4237],[0.5176,-0.4264],[0.521,-0.4292],[0.5262,-0.4311],[0.5298,-0.4295],[0.5333,-0.4279],[0.5369,-0.4262],[0.5378,-0.4236],[0.5405,-0.4202],[0.5449,-0.4204],[0.5492,-0.4205],[0.5509,-0.424],[0.549,-0.4292],[0.5489,-0.4336],[0.5505,-0.4372],[0.5521,-0.4407],[0.5538,-0.4443],[0.5554,-0.4479],[0.5588,-0.4506],[0.5605,-0.4542],[0.5603,-0.4586],[0.5602,-0.463],[0.56,-0.4674],[0.5599,-0.4719],[0.5615,-0.4755],[0.5649,-0.4783],[0.5677,-0.4748],[0.5687,-0.4722],[0.5689,-0.4678],[0.5716,-0.4643],[0.5726,-0.4617],[0.5728,-0.4573],[0.5728,-0.4528],[0.573,-0.4484],[0.5758,-0.445],[0.5802,-0.4451],[0.5818,-0.4487],[0.5818,-0.4531],[0.587,-0.455],[0.5905,-0.4578],[0.594,-0.4606],[0.5984,-0.4607],[0.6019,-0.4634],[0.6055,-0.4662],[0.6089,-0.469],[0.6124,-0.4717],[0.6141,-0.4754],[0.6176,-0.4782],[0.6212,-0.481],[0.6229,-0.4846],[0.6264,-0.4874],[0.6318,-0.4893],[0.6353,-0.4921],[0.637,-0.4958],[0.6416,-0.4959],[0.6452,-0.4942],[0.6489,-0.4924],[0.6526,-0.4907],[0.6563,-0.4889],[0.6617,-0.4909],[0.6635,-0.4945],[0.6634,-0.4991],[0.6633,-0.5037],[0.6632,-0.5082],[0.6649,-0.5119],[0.6629,-0.5173],[0.661,-0.5228],[0.6589,-0.5283],[0.6607,-0.532],[0.6606,-0.5366],[0.6623,-0.5403],[0.664,-0.544],[0.6658,-0.5478],[0.6675,-0.5515],[0.6693,-0.5553],[0.6728,-0.5582],[0.6746,-0.5619],[0.6782,-0.5648],[0.6818,-0.5677],[0.6848,-0.5641],[0.6877,-0.5604],[0.6915,-0.5587],[0.6953,-0.5569],[0.6999,-0.557],[0.7036,-0.5599],[0.7083,-0.56],[0.7082,-0.5647],[0.7044,-0.5665],[0.7015,-0.5701],[0.6994,-0.5757],[0.6993,-0.5804],[0.7011,-0.5842],[0.7009,-0.5889],[0.6971,-0.5907],[0.6924,-0.5905],[0.6886,-0.5923],[0.6847,-0.594],[0.6818,-0.5977],[0.6816,-0.6024],[0.6814,-0.6071],[0.6831,-0.6109],[0.6868,-0.6139],[0.6904,-0.6169],[0.6941,-0.6198],[0.6989,-0.62],[0.7026,-0.623],[0.7056,-0.6193],[0.7095,-0.6175],[0.7133,-0.6157],[0.7181,-0.6159],[0.7218,-0.6189],[0.7236,-0.6227],[0.7274,-0.6257],[0.7292,-0.6296],[0.7309,-0.6335],[0.7327,-0.6374],[0.7345,-0.6413],[0.7374,-0.6423],[0.7414,-0.6405],[0.7461,-0.6406],[0.751,-0.6408],[0.7548,-0.6438],[0.7567,-0.6477],[0.7545,-0.6534],[0.7544,-0.6583],[0.7504,-0.6601],[0.7466,-0.6571],[0.7418,-0.657],[0.7379,-0.6539],[0.7362,-0.65],[0.7364,-0.6452],[0.7324,-0.647],[0.7322,-0.6518],[0.7283,-0.6536],[0.7252,-0.6573],[0.7213,-0.6591],[0.7174,-0.6609],[0.7143,-0.6646],[0.7112,-0.6684],[0.711,-0.6732],[0.7147,-0.6763],[0.7187,-0.6745],[0.7227,-0.6727],[0.7275,-0.6729],[0.7315,-0.6711],[0.7352,-0.6742],[0.7371,-0.6782],[0.7388,-0.6821],[0.7366,-0.6879],[0.7355,-0.6908],[0.7353,-0.6957],[0.7391,-0.6988],[0.7429,-0.7019],[0.7447,-0.7059],[0.7444,-0.7108],[0.7422,-0.7166],[0.739,-0.7204],[0.7359,-0.7242],[0.7309,-0.724],[0.7261,-0.7237],[0.7232,-0.7226],[0.7193,-0.7194],[0.7145,-0.7192],[0.7113,-0.7229],[0.7102,-0.7258],[0.7099,-0.7307],[0.7095,-0.7356],[0.7113,-0.7396],[0.713,-0.7437],[0.7147,-0.7477],[0.7185,-0.751],[0.7226,-0.7492],[0.7258,-0.7454],[0.729,-0.7417],[0.7322,-0.7379],[0.7363,-0.7361],[0.7412,-0.7364],[0.745,-0.7396],[0.7468,-0.7436],[0.7485,-0.7477],[0.7504,-0.7518],[0.7542,-0.755],[0.756,-0.7591],[0.7557,-0.7641],[0.7575,-0.7682],[0.7551,-0.7741],[0.7548,-0.7792],[0.7515,-0.783],[0.7492,-0.789],[0.745,-0.7907],[0.7408,-0.7925],[0.7367,-0.7942],[0.7316,-0.7939],[0.7278,-0.7906],[0.7241,-0.7873],[0.7203,-0.784],[0.7185,-0.7799],[0.7189,-0.7749],[0.7172,-0.7708],[0.7131,-0.7725],[0.7089,-0.7742],[0.7065,-0.78],[0.7032,-0.7838],[0.7,-0.7875],[0.6958,-0.7892],[0.6917,-0.7909],[0.6867,-0.7904],[0.6826,-0.7921],[0.6776,-0.7917],[0.6743,-0.7954],[0.6702,-0.797],[0.6669,-0.8007],[0.6627,-0.8023],[0.6578,-0.8018],[0.6541,-0.7985],[0.6505,-0.7952],[0.6448,-0.7926],[0.642,-0.7914],[0.6371,-0.7909],[0.6345,-0.7966],[0.6305,-0.7981],[0.6263,-0.7997],[0.6215,-0.7992],[0.6158,-0.7966],[0.6122,-0.7933],[0.6107,-0.7892],[0.6092,-0.7851],[0.6077,-0.781],[0.6081,-0.7762],[0.6066,-0.7721],[0.6071,-0.7674],[0.6056,-0.7633],[0.6081,-0.7577],[0.6121,-0.7562],[0.6154,-0.7526],[0.6202,-0.7531],[0.6242,-0.7515],[0.6282,-0.7499],[0.6314,-0.7463],[0.6319,-0.7415],[0.6343,-0.7359],[0.6307,-0.7327],[0.6271,-0.7295],[0.6235,-0.7263],[0.62,-0.7231],[0.6164,-0.7199],[0.6148,-0.716],[0.6113,-0.7128],[0.6097,-0.7088],[0.61,-0.7041],[0.6104,-0.6994],[0.6128,-0.6939],[0.6159,-0.6903],[0.6207,-0.6907],[0.6242,-0.6938],[0.6279,-0.6969],[0.631,-0.6934],[0.6313,-0.6886],[0.6317,-0.6839],[0.63,-0.6799],[0.6304,-0.6752],[0.6288,-0.6713],[0.626,-0.6702],[0.6213,-0.6699],[0.6181,-0.6734],[0.6151,-0.677],[0.6111,-0.6786],[0.6072,-0.6802],[0.6038,-0.6771],[0.6002,-0.6739],[0.5986,-0.6701],[0.5951,-0.667],[0.5916,-0.6639],[0.5877,-0.6654],[0.5823,-0.6631],[0.5788,-0.66],[0.5773,-0.6562],[0.5776,-0.6516],[0.5761,-0.6477],[0.5744,-0.6439],[0.5729,-0.6401],[0.5714,-0.6362],[0.5698,-0.6324],[0.5682,-0.6286],[0.5667,-0.6248],[0.567,-0.6202],[0.5654,-0.6164],[0.5657,-0.6118],[0.5623,-0.6089],[0.5589,-0.6059],[0.5554,-0.6029],[0.552,-0.5999],[0.5504,-0.5961],[0.5489,-0.5924],[0.551,-0.5871],[0.5548,-0.5855],[0.5577,-0.5821],[0.5623,-0.5824],[0.5653,-0.5789],[0.5637,-0.5752],[0.5602,-0.5722],[0.5565,-0.5738],[0.5535,-0.5772],[0.5498,-0.5788],[0.5476,-0.5841],[0.5439,-0.5857],[0.541,-0.5891],[0.5387,-0.5944],[0.5365,-0.5997],[0.5361,-0.6042],[0.5377,-0.6079],[0.5373,-0.6125],[0.5389,-0.6162],[0.5404,-0.62],[0.5401,-0.6246],[0.5416,-0.6284],[0.5393,-0.6337],[0.537,-0.639],[0.5339,-0.6424],[0.5301,-0.6439],[0.5263,-0.6454],[0.5218,-0.645],[0.518,-0.6465],[0.5149,-0.6499],[0.5111,-0.6513],[0.5065,-0.6509],[0.502,-0.6505],[0.4986,-0.6474],[0.4971,-0.6436],[0.4976,-0.6391],[0.498,-0.6346],[0.4947,-0.6316],[0.4902,-0.6312],[0.4857,-0.6307],[0.4819,-0.6322],[0.4781,-0.6336],[0.4743,-0.6351],[0.4706,-0.6365],[0.4668,-0.6379],[0.463,-0.6394],[0.4593,-0.6408],[0.4548,-0.6403],[0.451,-0.6417],[0.4486,-0.6469],[0.4455,-0.6501],[0.441,-0.6496],[0.4373,-0.651],[0.434,-0.648],[0.4288,-0.6456],[0.4256,-0.6426],[0.4261,-0.6382],[0.4248,-0.6344],[0.4272,-0.6293],[0.4302,-0.6261],[0.4347,-0.6266],[0.4391,-0.627],[0.4423,-0.63],[0.4468,-0.6305],[0.4499,-0.6272],[0.4522,-0.6221],[0.4552,-0.6188],[0.4583,-0.6155],[0.4613,-0.6122],[0.4651,-0.6108],[0.4687,-0.6093],[0.4718,-0.606],[0.4722,-0.6016],[0.4708,-0.5979],[0.473,-0.5927],[0.4715,-0.589],[0.4719,-0.5846],[0.4705,-0.5809],[0.4672,-0.578],[0.4657,-0.5743],[0.4679,-0.5692],[0.4683,-0.5648],[0.4687,-0.5604],[0.4716,-0.5571],[0.4745,-0.5537],[0.4789,-0.5541],[0.4833,-0.5544],[0.4878,-0.5547],[0.4922,-0.555],[0.4966,-0.5554],[0.5011,-0.5557],[0.5014,-0.5513],[0.4998,-0.5476],[0.4983,-0.5439],[0.4986,-0.5395],[0.4989,-0.5351],[0.4956,-0.5322],[0.4912,-0.5319],[0.4878,-0.5291],[0.4863,-0.5254],[0.4848,-0.5218],[0.4877,-0.5185],[0.4905,-0.5151],[0.4949,-0.5154],[0.4985,-0.5139],[0.5019,-0.5167],[0.5055,-0.5152],[0.5084,-0.5118],[0.5112,-0.5085],[0.5141,-0.5051],[0.5143,-0.5007],[0.5128,-0.4971],[0.513,-0.4927],[0.5114,-0.4891],[0.5099,-0.4855],[0.5101,-0.4811],[0.5085,-0.4775],[0.5069,-0.4739],[0.5054,-0.4704],[0.5056,-0.466],[0.5076,-0.4609],[0.5078,-0.4565],[0.5061,-0.4529],[0.5028,-0.4502],[0.5012,-0.4466],[0.4997,-0.4431],[0.498,-0.4395],[0.4964,-0.436],[0.4949,-0.4325],[0.4916,-0.4297],[0.4865,-0.4278],[0.4831,-0.4251],[0.4807,-0.4198],[0.4791,-0.4163],[0.4725,-0.4109],[0.4758,-0.4136],[0.4711,-0.4031],[0.4703,-0.4014]],[[-0.0972,0.7284],[-0.095,0.725],[-0.0944,0.7207],[-0.0966,0.7168],[-0.0961,0.7125],[-0.0939,0.7092],[-0.0917,0.7059],[-0.0895,0.7026],[-0.089,0.6983],[-0.0912,0.6945],[-0.0955,0.6939],[-0.0999,0.6934],[-0.1037,0.6955],[-0.1091,0.6966],[-0.113,0.6988],[-0.1173,0.6982],[-0.1205,0.696],[-0.1238,0.6938],[-0.1281,0.6932],[-0.1325,0.6926],[-0.1369,0.692],[-0.1423,0.693],[-0.1462,0.6951],[-0.1484,0.6983],[-0.1506,0.7016],[-0.1496,0.7071],[-0.1502,0.7114],[-0.1481,0.7153],[-0.1488,0.7197],[-0.151,0.723],[-0.1533,0.7262],[-0.1571,0.7284],[-0.1594,0.7316],[-0.1617,0.7349],[-0.1624,0.7393],[-0.1613,0.7449],[-0.1636,0.7481],[-0.1659,0.7514],[-0.1682,0.7547],[-0.1721,0.7569],[-0.1761,0.759],[-0.1784,0.7623],[-0.1824,0.7644],[-0.1847,0.7677],[-0.1854,0.7722],[-0.1832,0.7762],[-0.1787,0.7768],[-0.1731,0.7758],[-0.1675,0.7748],[-0.163,0.7755],[-0.1607,0.7722],[-0.1568,0.77],[-0.1545,0.7667],[-0.1506,0.7645],[-0.145,0.7635],[-0.1405,0.7641],[-0.1366,0.7619],[-0.1343,0.7586],[-0.1337,0.7541],[-0.1315,0.7508],[-0.1292,0.7475],[-0.127,0.7442],[-0.1248,0.7409],[-0.1225,0.7376],[-0.1203,0.7343],[-0.1181,0.731],[-0.1126,0.73],[-0.1082,0.7305],[-0.1038,0.7311],[-0.0983,0.73]],[[0.455,-0.5215],[0.4564,-0.5251],[0.4579,-0.5287],[0.4576,-0.5331],[0.4573,-0.5375],[0.4543,-0.5407],[0.4507,-0.5422],[0.4471,-0.5437],[0.4434,-0.5451],[0.4391,-0.5448],[0.434,-0.5426],[0.4308,-0.5398],[0.4264,-0.5394],[0.422,-0.5391],[0.4184,-0.5405],[0.4148,-0.5419],[0.4098,-0.5398],[0.4101,-0.5355],[0.4105,-0.5312],[0.4141,-0.5297],[0.4177,-0.5283],[0.4213,-0.5268],[0.4235,-0.5218],[0.4264,-0.5186],[0.4267,-0.5142],[0.4252,-0.5107],[0.4238,-0.5071],[0.4205,-0.5043],[0.4191,-0.5007],[0.4194,-0.4964],[0.4197,-0.4922],[0.42,-0.4879],[0.4203,-0.4836],[0.4232,-0.4804],[0.4282,-0.4824],[0.4332,-0.4845],[0.4382,-0.4865],[0.4398,-0.4901],[0.443,-0.4929],[0.4446,-0.4964],[0.4461,-0.5],[0.4475,-0.5036],[0.449,-0.5072],[0.4487,-0.5115],[0.4519,-0.5143],[0.4535,-0.5179],[0.455,-0.5215]],[[0.5717,-0.8985],[0.573,-0.9027],[0.5745,-0.907],[0.5737,-0.9119],[0.575,-0.9162],[0.5743,-0.9212],[0.5756,-0.9255],[0.5727,-0.9312],[0.569,-0.9346],[0.564,-0.9339],[0.559,-0.933],[0.5555,-0.9294],[0.5499,-0.9265],[0.5486,-0.9222],[0.5473,-0.9179],[0.5481,-0.913],[0.5468,-0.9088],[0.544,-0.9073],[0.5391,-0.9065],[0.5348,-0.9079],[0.5292,-0.9049],[0.5258,-0.9014],[0.5245,-0.8972],[0.5232,-0.893],[0.524,-0.8881],[0.5276,-0.8847],[0.5325,-0.8855],[0.5359,-0.889],[0.5415,-0.8919],[0.5449,-0.8954],[0.5484,-0.899],[0.5526,-0.8976],[0.5569,-0.8963],[0.5604,-0.8928],[0.5654,-0.8935],[0.5703,-0.8943],[0.5717,-0.8985]],[[0.5315,-0.2986],[0.5315,-0.3029],[0.5297,-0.3079],[0.5272,-0.3113],[0.5246,-0.3147],[0.522,-0.3181],[0.5186,-0.3198],[0.5143,-0.3197],[0.5101,-0.3197],[0.5067,-0.3171],[0.5051,-0.3136],[0.5051,-0.3094],[0.5068,-0.3043],[0.5086,-0.3035],[0.5095,-0.2967],[0.5096,-0.2925],[0.5121,-0.2891],[0.5147,-0.2858],[0.5189,-0.2858],[0.524,-0.2875],[0.5256,-0.2909],[0.5274,-0.2943],[0.5307,-0.2969]],[[0.5265,-0.2926],[0.5299,-0.2952],[0.5315,-0.2986],[0.5315,-0.3029],[0.5297,-0.3079],[0.5272,-0.3113],[0.5246,-0.3147],[0.522,-0.3181],[0.5186,-0.3198],[0.5143,-0.3197],[0.5101,-0.3197],[0.5067,-0.3171],[0.5051,-0.3136],[0.5051,-0.3094],[0.5086,-0.3035],[0.5077,-0.3018],[0.5095,-0.2967],[0.5096,-0.2925],[0.5121,-0.2891],[0.5147,-0.2858],[0.5189,-0.2858],[0.524,-0.2875],[0.5256,-0.2909]],[[0.4961,-0.2822],[0.4994,-0.2848],[0.5011,-0.2882],[0.5028,-0.2916],[0.501,-0.2966],[0.4984,-0.3],[0.4958,-0.3034],[0.4932,-0.3067],[0.4898,-0.3083],[0.4865,-0.31],[0.4831,-0.3074],[0.4815,-0.304],[0.4781,-0.3014],[0.4799,-0.2964],[0.4782,-0.293],[0.4749,-0.2904],[0.4716,-0.292],[0.4681,-0.2937],[0.4649,-0.2911],[0.4666,-0.2861],[0.47,-0.2845],[0.4742,-0.2845],[0.4758,-0.2879],[0.4792,-0.2863],[0.4818,-0.2829],[0.4851,-0.2813],[0.4885,-0.2796],[0.4936,-0.2814]],[[-0.04,0.5784],[-0.0395,0.5742],[-0.0375,0.571],[-0.0396,0.5674],[-0.0407,0.5622],[-0.0418,0.5569],[-0.0429,0.5518],[-0.0471,0.5513],[-0.0513,0.5508],[-0.0549,0.5529],[-0.0569,0.556],[-0.0606,0.5581],[-0.0611,0.5623],[-0.0601,0.5675],[-0.0579,0.5712],[-0.0558,0.5749],[-0.0526,0.5769],[-0.0494,0.579],[-0.0463,0.5811],[-0.0411,0.58]],[[0.367,-0.4646],[0.3702,-0.4674],[0.3698,-0.4716],[0.3695,-0.4758],[0.3667,-0.479],[0.3638,-0.4822],[0.3603,-0.4836],[0.3554,-0.4815],[0.3522,-0.4788],[0.3508,-0.4753],[0.3494,-0.4718],[0.3498,-0.4676],[0.3526,-0.4644],[0.356,-0.463],[0.3595,-0.4616],[0.3645,-0.4636]],[[0.5979,-0.6908],[0.5975,-0.6954],[0.5951,-0.7009],[0.5947,-0.7057],[0.5915,-0.7092],[0.5869,-0.7087],[0.5814,-0.7064],[0.5798,-0.7024],[0.5783,-0.6985],[0.5787,-0.6938],[0.5811,-0.6884],[0.5823,-0.6857],[0.5862,-0.6841],[0.5901,-0.6826],[0.5956,-0.6849],[0.5971,-0.6888]],[[0.416,-0.4585],[0.4175,-0.462],[0.419,-0.4655],[0.4187,-0.4698],[0.4159,-0.473],[0.4124,-0.4745],[0.4074,-0.4725],[0.4049,-0.4714],[0.3999,-0.4694],[0.3984,-0.4659],[0.3987,-0.4617],[0.4015,-0.4584],[0.405,-0.4569],[0.4093,-0.4572],[0.4135,-0.4575]],[[0.1336,0.3943],[0.1323,0.3893],[0.1326,0.3852],[0.1295,0.3834],[0.1263,0.3815],[0.1223,0.3812],[0.1189,0.3834],[0.1186,0.3874],[0.1183,0.3915],[0.1195,0.3965],[0.1226,0.3983],[0.1267,0.3986],[0.1316,0.3974],[0.1336,0.3943]],[[0.5212,-0.5625],[0.5227,-0.5662],[0.5224,-0.5706],[0.5202,-0.5759],[0.5165,-0.5774],[0.5127,-0.5789],[0.5094,-0.576],[0.5079,-0.5723],[0.5064,-0.5686],[0.5067,-0.5641],[0.5052,-0.5604],[0.5088,-0.5589],[0.5133,-0.5592],[0.5185,-0.5614]],[[0.5219,-0.5643],[0.5234,-0.568],[0.5213,-0.5732],[0.5183,-0.5766],[0.5146,-0.5782],[0.5101,-0.5778],[0.5086,-0.5741],[0.5071,-0.5704],[0.5074,-0.566],[0.5059,-0.5623],[0.507,-0.5597],[0.5114,-0.56],[0.5159,-0.5603],[0.5212,-0.5625]],[[-0.1103,0.7195],[-0.1081,0.7163],[-0.1087,0.7135],[-0.1108,0.7097],[-0.1141,0.7075],[-0.1173,0.7053],[-0.1196,0.7085],[-0.1218,0.7118],[-0.124,0.7151],[-0.1262,0.7183],[-0.124,0.7222],[-0.1235,0.7249],[-0.1197,0.7228],[-0.1153,0.7233],[-0.1131,0.7201],[-0.1103,0.7195]],[[-0.0752,0.5665],[-0.0747,0.5624],[-0.0768,0.5587],[-0.0799,0.5566],[-0.083,0.5545],[-0.0867,0.5566],[-0.0888,0.5597],[-0.0893,0.5639],[-0.0872,0.5676],[-0.0841,0.5697],[-0.0799,0.5702],[-0.0763,0.5681]],[[0.5923,-0.4198],[0.5958,-0.4225],[0.5939,-0.4277],[0.5911,-0.4312],[0.5867,-0.4311],[0.5869,-0.4267],[0.587,-0.4223],[0.5905,-0.4206]],[[0.5905,-0.4206],[0.5949,-0.4207],[0.5949,-0.4251],[0.5939,-0.4277],[0.5911,-0.4312],[0.5867,-0.4311],[0.5869,-0.4267],[0.587,-0.4223],[0.5905,-0.4206]],[[0.4975,-0.6002],[0.499,-0.6039],[0.4986,-0.6084],[0.4949,-0.6099],[0.4904,-0.6095],[0.4889,-0.6058],[0.4919,-0.6024],[0.4957,-0.6009]],[[0.4964,-0.6028],[0.499,-0.6039],[0.4986,-0.6084],[0.4949,-0.6099],[0.4904,-0.6095],[0.4889,-0.6058],[0.4919,-0.6024],[0.4964,-0.6028]],[[0.0033,0.5704],[0.0054,0.5672],[0.0032,0.5636],[-0.002,0.5647],[-0.004,0.5679],[-0.0019,0.5715],[0.0024,0.5719]],[[-0.0245,0.5998],[-0.024,0.5955],[-0.0282,0.5951],[-0.0319,0.5972],[-0.0297,0.6009],[-0.0255,0.6014]],[[0.0431,0.5354],[0.0467,0.5333],[0.047,0.5291],[0.0429,0.5287],[0.0409,0.5319],[0.0431,0.5354]],[[0.5779,-0.8335],[0.5738,-0.835],[0.5702,-0.8316],[0.5736,-0.8281],[0.5785,-0.8287],[0.5779,-0.8335]],[[0.6317,-0.3831],[0.629,-0.3866],[0.6246,-0.3866],[0.6246,-0.3822],[0.6282,-0.3804],[0.6317,-0.3831]],[[0.6308,-0.3813],[0.6308,-0.3857],[0.6273,-0.3875],[0.6237,-0.3848],[0.6264,-0.3813],[0.6308,-0.3813]],[[0.5904,-0.5105],[0.5939,-0.5134],[0.5938,-0.5179],[0.5954,-0.5215],[0.5952,-0.5261],[0.5932,-0.5314],[0.5911,-0.5367],[0.5891,-0.5421],[0.5862,-0.5456],[0.5824,-0.5472],[0.5787,-0.5488],[0.5743,-0.5486],[0.5697,-0.5483],[0.5652,-0.5481],[0.5599,-0.546],[0.5562,-0.5476],[0.5526,-0.5492],[0.5489,-0.5508],[0.5451,-0.5523],[0.5415,-0.5539],[0.538,-0.551],[0.5365,-0.5473],[0.5349,-0.5436],[0.5352,-0.5392],[0.5373,-0.5339],[0.5376,-0.5295],[0.5396,-0.5242],[0.5398,-0.5198],[0.5419,-0.5146],[0.5422,-0.5101],[0.5406,-0.5065],[0.5408,-0.502],[0.5392,-0.4984],[0.5357,-0.4956],[0.5324,-0.4928],[0.529,-0.49],[0.531,-0.4848],[0.5354,-0.485],[0.539,-0.4834],[0.5424,-0.4862],[0.5458,-0.489],[0.5439,-0.4942],[0.5454,-0.4978],[0.5499,-0.4981],[0.5551,-0.5001],[0.5596,-0.5003],[0.5648,-0.5023],[0.5683,-0.5051],[0.5717,-0.508],[0.5752,-0.5108],[0.5805,-0.5128],[0.5841,-0.5112],[0.5904,-0.5105]],[[0.691,-0.7032],[0.6927,-0.7071],[0.6944,-0.7111],[0.6941,-0.716],[0.6918,-0.7217],[0.6878,-0.7234],[0.68,-0.7219],[0.6752,-0.7216],[0.6712,-0.7233],[0.6672,-0.7249],[0.6631,-0.7265],[0.6583,-0.7262],[0.6535,-0.7259],[0.6479,-0.7235],[0.6442,-0.7203],[0.6426,-0.7163],[0.643,-0.7115],[0.6454,-0.7059],[0.6477,-0.7003],[0.648,-0.6956],[0.6484,-0.6908],[0.6467,-0.6868],[0.645,-0.6829],[0.6434,-0.679],[0.6437,-0.6742],[0.6468,-0.6706],[0.6507,-0.669],[0.6563,-0.6712],[0.66,-0.6743],[0.6617,-0.6782],[0.6653,-0.6813],[0.6689,-0.6844],[0.6737,-0.6847],[0.6785,-0.685],[0.6842,-0.6873],[0.6859,-0.6912],[0.6875,-0.6952],[0.6893,-0.6992],[0.691,-0.7032]],[[0.6254,-0.6362],[0.629,-0.6392],[0.6325,-0.6423],[0.6322,-0.647],[0.6291,-0.6506],[0.6253,-0.6522],[0.6214,-0.6538],[0.6176,-0.6554],[0.6129,-0.6551],[0.6082,-0.6548],[0.6047,-0.6517],[0.6011,-0.6487],[0.6015,-0.644],[0.6037,-0.6385],[0.6076,-0.637],[0.6114,-0.6353],[0.6153,-0.6337],[0.6199,-0.634],[0.6254,-0.6362]],[[0.5947,-0.5752],[0.5963,-0.5789],[0.5979,-0.5827],[0.5958,-0.5881],[0.5928,-0.5916],[0.5875,-0.5894],[0.5839,-0.5865],[0.5823,-0.5827],[0.5826,-0.5781],[0.5829,-0.5736],[0.5858,-0.5701],[0.5912,-0.5722],[0.5947,-0.5752]]],dso:[[-0.003,-0.5085,5.4],[-0.0031,-0.129,4],[-0.2958,0.2526,0.5],[0.2444,0.0533,4.8],[0.2825,0.1423,3.9]]};
+
+(function starMap(){
+  const cv = document.getElementById('mapCv');
+  if(!cv) return;
+  const g = cv.getContext('2d');
+
+  function render(){
+    const dd = Math.min(devicePixelRatio||1,2);
+    const W = innerWidth, H = innerHeight;
+    cv.width = Math.round(W*dd);
+    cv.height = Math.round(H*dd);
+    cv.style.width = W+'px';
+    cv.style.height = H+'px';
+    g.setTransform(dd,0,0,dd,0,0);
+    g.clearRect(0,0,W,H);
+
+    const cx = W*0.5, cy = H*0.46;
+    const R = Math.min(W, H) * 0.62;
+    const px = x => cx + x*R;
+    const py = y => cy - y*R;
+
+    /* ---- 1. 底色：中心偏蓝紫，四周沉下去 ---- */
+    const sky = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W,H)*0.85);
+    sky.addColorStop(0,   'rgba(22,18,40,0.55)');
+    sky.addColorStop(0.40,'rgba(13,11,24,0.35)');
+    sky.addColorStop(1,   'rgba(3,3,7,0)');
+    g.fillStyle = sky;
+    g.fillRect(0,0,W,H);
+
+    /* ---- 2. 银河：先画在离屏画布，再整张模糊叠上来 ---- */
+    (function milky(){
+      const off = document.createElement('canvas');
+      off.width = Math.round(W); off.height = Math.round(H);
+      const og = off.getContext('2d');
+      og.lineCap = 'butt';                 /* 关键：不用圆头，避免“圆疙瘩” */
+      og.lineJoin = 'round';
+
+      [[46, 0.16], [26, 0.26], [12, 0.40]].forEach(([w,a])=>{
+        for(const run of SKY.mw){
+          og.beginPath();
+          let st=false;
+          for(const [x,y] of run){
+            const X=px(x), Y=py(y);
+            if(!st){ og.moveTo(X,Y); st=true; } else og.lineTo(X,Y);
+          }
+          og.strokeStyle='rgba(214,208,240,'+a+')';
+          og.lineWidth=w;
+          og.stroke();
+        }
+      });
+
+      /* 三遍不同模糊，叠出层次 */
+      try { g.filter='blur(22px)'; } catch(e){}
+      g.globalAlpha = 0.55;
+      g.drawImage(off,0,0);
+      g.globalAlpha = 1;
+      try { g.filter='blur(9px)'; } catch(e){}
+      g.globalAlpha = 0.35;
+      g.drawImage(off,0,0);
+      g.globalAlpha = 1;
+      try { g.filter='none'; } catch(e){}
+    })();
+
+    /* ---- 3. 星座连线：极淡 ---- */
+    for(const run of SKY.lines){
+      g.beginPath();
+      let st=false;
+      for(const [x,y] of run){
+        const X=px(x), Y=py(y);
+        if(!st){ g.moveTo(X,Y); st=true; } else g.lineTo(X,Y);
+      }
+      g.strokeStyle='rgba(170,185,255,0.055)';
+      g.lineWidth=0.55;
+      g.stroke();
+    }
+
+    /* ---- 4. 星 ---- */
+    let idx = 0;
+    for(const [x, y, mag] of SKY.stars){
+      idx++;
+      const X=px(x), Y=py(y);
+      if(X<-8||X>W+8||Y<-8||Y>H+8) continue;
+
+      const b = Math.max(0, 1 - mag/5.6);          /* 亮度权重 */
+      const r = 0.35 + Math.pow(b, 3.0)*2.2;
+      const a = 0.10 + Math.pow(b, 2.6)*0.85;
+
+      /* 色：按序号给一点冷/暖差异，避免“全是白盐” */
+      const warm = (idx % 7 === 0);
+      const cr = warm ? 255 : 244;
+      const cg2 = warm ? 226 : 246;
+      const cb = warm ? 206 : 255;
+
+      /* 亮星：外圈辉光（小、淡） */
+      if(mag < 3.6){
+        const gr = r*4.2;
+        const gg = g.createRadialGradient(X,Y,0,X,Y,gr);
+        gg.addColorStop(0, 'rgba('+cr+','+cg2+','+cb+','+(a*0.22).toFixed(3)+')');
+        gg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gg;
+        g.beginPath(); g.arc(X,Y,gr,0,Math.PI*2); g.fill();
+      }
+
+      /* 星本体：核心白，边缘带色 */
+      g.beginPath();
+      g.arc(X, Y, r, 0, Math.PI*2);
+      g.fillStyle = 'rgba('+cr+','+cg2+','+cb+','+a.toFixed(3)+')';
+      g.fill();
+
+      /* 一等星：细芒 */
+      if(mag < 1.6){
+        const L2 = r*5.2;
+        g.strokeStyle = 'rgba(255,250,255,'+(a*0.35).toFixed(3)+')';
+        g.lineWidth = 0.5;
+        g.beginPath();
+        g.moveTo(X-L2,Y); g.lineTo(X+L2,Y);
+        g.moveTo(X,Y-L2); g.lineTo(X,Y+L2);
+        g.stroke();
+      }
+    }
+
+    /* ---- 5. 亮深空天体 ---- */
+    for(const [x, y, mag] of SKY.dso){
+      const X=px(x), Y=py(y);
+      const rad = 2 + Math.max(0, 6-mag)*1.2;
+      const gg = g.createRadialGradient(X,Y,0,X,Y,rad);
+      gg.addColorStop(0,'rgba(200,214,255,0.12)');
+      gg.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle = gg;
+      g.beginPath(); g.arc(X,Y,rad,0,Math.PI*2); g.fill();
+    }
+  }
+
+  render();
+  addEventListener('resize', render, {passive:true});
+  refreshUserAvatars();
+})();
+
+
+/* ============================================================
+   真实星图：直接用 d3-celestial（不再手画）
+   ============================================================ */
+(function realSky(){
+  const host = document.getElementById('sky');
+  const cv   = document.getElementById('mapCv');
+
+  function fallback(msg){
+    console.log('[sky] ' + msg + ' → 使用备用 canvas 星图');
+    host.style.display = 'none';
+    if(cv) cv.style.display = 'block';
+  }
+
+  if(!window.Celestial){ fallback('Celestial 未加载'); return; }
+  if(!window.d3){ fallback('d3 未加载'); return; }
+
+  let ok = false;
+
+  function draw(){
+    host.innerHTML = '';
+    try {
+      Celestial.display({
+        container: 'sky',
+        width: innerWidth,
+        height: innerHeight,
+        datapath: 'https://cdn.jsdelivr.net/npm/d3-celestial@0.7.35/data/',
+        projection: 'stereographic',
+        transform: 'equatorial',
+        center: [84, 2],
+        zoom: 1.15,
+        interactive: false,
+        controls: false,
+        form: false,
+        background: { fill: '#050409', opacity: 1, stroke: '#050409', width: 0 },
+        stars: {
+          show: true, limit: 6, colors: true,
+          style: { fill: '#ffffff', opacity: 0.92 },
+          size: 6, exponent: -0.32,
+          designation: false, propername: false
+        },
+        dsos: { show: false },
+        constellations: {
+          names: false, lines: true, bounds: false,
+          lineStyle: { stroke: '#a8b6ff', width: 0.45, opacity: 0.16 }
+        },
+        mw: { show: true, style: { fill: '#cfd8ff', opacity: 0.055 } },
+        lines: {
+          graticule: { show: false },
+          equatorial: { show: false },
+          ecliptic: { show: false },
+          galactic: { show: false },
+          supergalactic: { show: false }
+        },
+        horizon: { show: false },
+        planets: { show: false }
+      });
+      ok = true;
+    } catch(e){
+      fallback('display 抛错: ' + e.message);
+    }
+
+    /* 等它把 SVG 画出来再显示；3 秒还没东西就退回备用 */
+    setTimeout(()=>{
+      const svg = host.querySelector('svg');
+      const hasStars = svg && svg.querySelectorAll('circle, path, use').length > 30;
+      if(ok && hasStars){
+        host.style.display = 'block';
+        if(cv) cv.style.display = 'none';
+      } else {
+        fallback('没渲染出内容');
+      }
+    }, 3000);
+  }
+
+  draw();
+
+  let t = null;
+  addEventListener('resize', ()=>{
+    if(t) clearTimeout(t);
+    t = setTimeout(draw, 400);
+  }, {passive:true});
+})();
+
+/* ---------- 设置 ---------- */
+const panel=document.getElementById('panel');
+const pKey=document.getElementById('pKey');
+const pUrl=document.getElementById('pUrl');
+const pModel=document.getElementById('pModel');
+const pSys=document.getElementById('pSys');
+const errBox=document.getElementById('err');
+
+function cfgGet(k,def){
+  try{ const v=localStorage.getItem(k); return (v===null||v==='')?def:v; }catch(e){ return def; }
+}
+function cfgSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+function showErr(msg){
+  if(!msg){ errBox.classList.remove('on'); errBox.textContent=''; return; }
+  errBox.textContent=msg; errBox.classList.add('on');
+}
+
+document.getElementById('cfg').onclick=()=>{
+  pKey.value=cfgGet('wx_key','');
+  pUrl.value=cfgGet('wx_url','https://api.deepseek.com');
+  pModel.value=cfgGet('wx_model','deepseek-chat');
+  pSys.value=cfgGet('wx_sys','');
+  panel.classList.add('on');
+};
+document.getElementById('pCancel').onclick=()=> panel.classList.remove('on');
+document.getElementById('pSave').onclick=()=>{
+  cfgSet('wx_key', pKey.value.trim());
+  cfgSet('wx_url', (pUrl.value.trim()||'https://api.deepseek.com').replace(/\/+$/,''));
+  cfgSet('wx_model', pModel.value.trim()||'deepseek-chat');
+  cfgSet('wx_sys', pSys.value.trim());
+  panel.classList.remove('on');
+  showErr('');
+};
+
+/* ---------- 调用 ---------- */
+let history=[];
+async function ask(text){
+  const key=cfgGet('wx_key','');
+  const url=cfgGet('wx_url','https://api.deepseek.com');
+  const model=cfgGet('wx_model','deepseek-chat');
+
+  if(!key){
+    showErr('還沒有填 API Key。\n點右上角的齒輪。');
+    return;
+  }
+
+  const typing=document.getElementById('typing');
+  typing.classList.add('on');
+  showErr('');
+
+  /* 带上完整历史（这就是和 C 端不一样的最大原因） */
+  const sys=cfgGet('wx_sys','');
+  const msgs=[];
+  if(sys) msgs.push({role:'system', content:sys});
+  for(const h of history) msgs.push(h);
+  msgs.push({role:'user', content:text});
+
+  try{
+    const res=await fetch(url+'/v1/chat/completions',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':'Bearer '+key
+      },
+      body:JSON.stringify({
+        model:model,
+        messages:msgs,
+        temperature:1.0,
+        max_tokens:800
+      })
+    });
+
+    if(!res.ok){
+      const t=await res.text();
+      showErr('HTTP '+res.status+'\n'+t.slice(0,400));
+      return;
+    }
+    const data=await res.json();
+    const out=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||'(空)';
+    addRow('ai', out);
+    history.push({role:'user', content:text});
+    history.push({role:'assistant', content:out});
+    if(history.length>40) history.splice(0, history.length-40);
+  }catch(e){
+    showErr('請求失敗：'+e.message+
+      '\n\n若是 CORS 錯誤，代表 api.deepseek.com 不允許瀏覽器直連。'+
+      '\n需要一層代理（Cloudflare Worker），或改用允許跨域的端點。');
+  }finally{
+    typing.classList.remove('on');
+  }
+}
+
+function send(){
+  const v=ta.value.trim(); if(!v) return;
+  addRow('me', v);
+  ta.value=''; ta.style.height='auto';
+  ask(v);
+}
+
+document.getElementById('send').addEventListener('click', function(){
+  this.classList.remove('rip');
+  void this.offsetWidth;
+  this.classList.add('rip');
+  setTimeout(()=> this.classList.remove('rip'), 600);
+  send();
+});
+ta.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}
+});
+ta.addEventListener('input',()=>{
+  ta.style.height='auto';
+  ta.style.height=Math.min(ta.scrollHeight,innerHeight*0.26)+'px';
+});
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
